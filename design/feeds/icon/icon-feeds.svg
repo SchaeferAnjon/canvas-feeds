@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- 画布订阅的图标（占位，第一批）：和「一叠卡片」「今日一页」一个家族，薄荷绿底上一叠卡片，最上面那张是订阅符号和两行字 -->
+  <defs>
+    <linearGradient id="bg" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#8fdcb8"/>
+      <stop offset="0.5" stop-color="#2f9e74"/>
+      <stop offset="1" stop-color="#0d5f45"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0a2e22" flood-opacity="0.28"/>
+    </filter>
+    <filter id="card" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#06281c" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#sh)"/>
+  <!-- 后面那张 -->
+  <rect x="300" y="270" width="440" height="500" rx="44" fill="#ffffff" fill-opacity="0.32" transform="rotate(7 520 520)"/>
+  <!-- 前面那张 -->
+  <g transform="rotate(-4 512 530)" filter="url(#card)">
+    <rect x="282" y="262" width="460" height="530" rx="44" fill="#f7fcf9"/>
+    <!-- 订阅符号：一个点、两道弧 -->
+    <circle cx="380" cy="512" r="30" fill="#12805a"/>
+    <path d="M350 400 a 142 142 0 0 1 142 142" fill="none" stroke="#12805a" stroke-width="40" stroke-linecap="round"/>
+    <path d="M350 318 a 224 224 0 0 1 224 224" fill="none" stroke="#12805a" stroke-width="40" stroke-linecap="round"/>
+    <!-- 两行字 -->
+    <rect x="350" y="620" width="300" height="26" rx="13" fill="#cfe6da"/>
+    <rect x="350" y="680" width="210" height="26" rx="13" fill="#cfe6da"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+{
+  "name": "@cn/notes-borrowed",
+  "private": true,
+  "description": "Canvas Feeds 借用的 Canvas Notes 文件，路径和 SchaeferAnjon/canvas-notes 里一样",
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "@cn/ai-chat": "workspace:*",
+    "@cn/ai-engines": "workspace:*",
+    "@cn/atomic": "workspace:*",
+    "@cn/design": "workspace:*",
+    "@cn/family": "workspace:*",
+    "@cn/format": "workspace:*",
+    "@mozilla/readability": "0.6.0",
+    "electron": "^45.3.2",
+    "react": "^19.3.1",
+    "turndown": "7.2.5"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/turndown": "^5.0.6"
+  }
+}

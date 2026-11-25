@@ -1,0 +1,26 @@
+{
+  "name": "canvas-feeds",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Canvas Feeds（画布订阅）：本机抓取的 RSS 阅读器，三栏阅读、AI 摘要和问答，一键存进 Canvas Notes 的库。macOS。",
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "dev": "pnpm --filter @cn/feeds-app dev",
+    "build": "pnpm --filter @cn/feeds-app build",
+    "typecheck": "tsc -p packages/ai-chat && tsc -p packages/ai-engines && tsc -p packages/atomic && tsc -p packages/design && tsc -p packages/family && tsc -p packages/feeds && tsc -p packages/format && tsc -p packages/git && tsc -p packages/quit-fast && tsc -p packages/tasks && tsc -p apps/feeds",
+    "test": "vitest run",
+    "test:e2e": "pnpm --filter @cn/feeds-app test:e2e",
+    "dist:mac": "pnpm --filter @cn/feeds-app dist:mac",
+    "release": "node apps/feeds/scripts/release.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "license": "GPL-3.0-or-later",
+  "author": "Jia Zonghan",
+  "homepage": "https://canvas-note.us-cloud.uk/#feeds",
+  "repository": "github:SchaeferAnjon/canvas-feeds"
+}

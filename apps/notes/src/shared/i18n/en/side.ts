@@ -1,0 +1,62 @@
+/** 英文表：旁支（第三批，renderer/side/）：问这句的小框、就地展开的旁支、文档和白板卡里的旁支 */
+import { count, type Table } from '../core'
+
+export const SIDE: Table = {
+  // 旁支里空着回车问的那句（side/name.ts 的 ASK_THIS，发出去照界面语言）
+  讲讲这句: 'Explain this',
+  新旁支: 'New side thread',
+  // ---------- 选中一句的小框（side/AskBox.tsx；英文提示字只留 Ask about this…，后半句进悬停提示） ----------
+  选中的这句: 'Selected sentence',
+  问这句: 'Ask about this',
+  这句还能做什么: 'More for this sentence',
+  // ---------- 就地展开的旁支（side/SideInline.tsx） ----------
+  旁支: 'Side thread',
+  '· {n} 条，在第 {i} 条': '· {i} of {n}',
+  收起旁支: 'Close side thread',
+  '收起 esc': 'Collapse (esc)',
+  旁支的名字: 'Side thread name',
+  这句再开一条旁支: 'New side thread on this sentence',
+  旁支菜单: 'Side thread menu',
+  '改名、删掉、别的旁支': 'Rename, delete, other side threads',
+  这一句的旁支: 'Side threads on this sentence',
+  '在答…': 'Answering…',
+  这条回答: 'This answer',
+  插进主对话: 'Insert into main chat',
+  放进主对话: 'Add to main chat',
+  '接着问这条旁支…': 'Ask more in this side thread…',
+  '问这句…（直接 ↵ 就是「{q}」）': 'Ask about this… (↵ alone: “{q}”)',
+  '↵ 发送': '↵ send',
+  '改名…': 'Rename…',
+  删掉这条旁支: 'Delete this side thread',
+  // ---------- 文档、白板卡、问框里的旁支（side/doc-side.tsx、file-side.tsx、@cn/ai-chat 的 side/marks.ts） ----------
+  没有回答: 'No reply',
+  '{n} 问': (p) => count(p.n, 'question'),
+  '旁支 · {name}': 'Side thread · {name}',
+  '插进了主对话的输入框，没发': 'Inserted into the main chat input; not sent',
+  这篇文档的旁支: 'Side threads in this doc',
+  '先问一句，再给这条旁支改名': 'Ask something first, then rename this side thread',
+  '那段讲解不在了，这条回答没写进文档': 'That explanation is gone, so this answer wasn’t saved to the doc',
+  那段讲解不在了: 'That explanation is gone',
+  '那段讲解不在了，这条回答没写进去': 'That explanation is gone, so this answer wasn’t saved',
+  '这句有 {n} 条旁支': (p) => `${count(p.n, 'side thread')} on this sentence`,
+  这段总结的旁支: 'Side threads on this summary',
+  这段讲解的旁支: 'Side threads on this explanation',
+  这个问框的旁支: 'Side threads in this question box',
+  只问不记的旁支不能改名: 'Side threads that aren’t saved can’t be renamed',
+  '{title}（小标 {n}）': '{title} (badge {n})',
+  // ---------- 旁支头上的「全能 / 只在库里」（side/SideInline.tsx，task-3e53q） ----------
+  全能: 'Full access',
+  只在库里: 'Vault only',
+  '全能：能读写这台 Mac 上的文件、跑命令、上网。': 'Full access: can read and write files on this Mac, run commands and go online.',
+  '只在库里：能读库里的笔记，能在库里新建、改名、挪动、删笔记；不碰库外的文件、不跑命令、不上网。': 'Vault only: can read notes and create, rename, move and delete them in the vault; no files outside it, no commands, no web.',
+  '和主对话同一个开关；{where}。': 'Same switch as the main chat; {where}.',
+  '在右栏 AI 输入框下面那行改，设置 › AI 里也能改': 'change it under the AI input in the right panel, or in Settings › AI',
+  '收起旁支后，在输入框下面那行改': 'close the side thread and change it under the input',
+  '从最近里去掉': 'Remove from Recent',
+  '开配对的笔记「{name}」': 'Open the paired note “{name}”',
+  // ---------- AI 输入框里 @ 点名的文档（@cn/ai-chat 的 mention.tsx，@文档胶囊） ----------
+  引用笔记: 'Mention a note',
+  '先选好字，再按 Tab 或 ↵ 选中': 'Finish typing, then press Tab or ↵ to pick',
+  '↑↓ 选择 · Tab / ↵ 选中 · esc 关闭': '↑↓ select · Tab / ↵ pick · esc close',
+  剪藏的网页: 'Clipped web page',
+}
