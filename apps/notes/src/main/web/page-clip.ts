@@ -36,23 +36,14 @@ export function extractPage(wc: WebContents): Promise<ExtractedPage> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       waiting.delete(id)
-      reject(new Error('网页太久没回应，没剪成'))
+      reject(new Error('网页响应超时，未剪藏'))
     }, 20_000)
     waiting.set(id, { wc, resolve, reject, timer })
     wc.send('cn:extract', id)
   })
 }
 
-/** 文件名：标题去掉网站名尾巴（「 - 知乎」「 | Medium」） */
-export function clipFileName(title: string, url: string): string {
-  const t = title.replace(/\s+[-|–—_·]\s+[^-|–—_·]{1,30}$/, '').trim()
-  if (t) return t.slice(0, 60)
-  try {
-    return new URL(url).hostname.replace(/^www\./, '')
-  } catch {
-    return '网页'
-  }
-}
+export { clipFileName } from '../../shared/web-link'
 
 /** 收件箱里那篇：frontmatter（created、source）+ 一级标题 + 来源行 + 正文 */
 export function pageClipText(page: ExtractedPage, stamp: string): string {

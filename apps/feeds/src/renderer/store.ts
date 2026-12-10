@@ -54,7 +54,7 @@ function applyLook() {
   if (!s) return
   const look = s.look
   installThemeCss(data.themes.map(themeCss).join('\n'))
-  const skin = skinOf(activeSkin({ ...look, homeStyle: 'a', homeWinBg: false, winBgFile: null }, data.dark), data.themes.map(themeInfo))
+  const skin = skinOf(activeSkin(look, data.dark), data.themes.map(themeInfo))
   const r = document.documentElement
   r.dataset.skin = skin.id
   r.dataset.tone = skin.tone

@@ -57,10 +57,10 @@ test('图片源是瀑布流，点开大图换着看；视频源是封面列加�
     await expect(page.getByTestId('ai-summary')).toHaveCount(0)
     await page.locator('.vc', { hasText: '第二个视频' }).click()
     await expect(parts).toContainText('简介里没写时间点')
-    await parts.getByRole('button', { name: '存进画布笔记' }).click()
+    await parts.getByRole('button', { name: '保存到画布笔记' }).click()
     await expect(page.getByTestId('save-dialog').locator('.seg button.on')).toHaveText('剪藏/视频')
     await page.getByTestId('save-ok').click()
-    await expect(page.locator('.toast')).toContainText('已存进画布笔记「剪藏/视频/第二个视频.md」', { timeout: 15_000 })
+    await expect(page.locator('.toast')).toContainText('已保存到画布笔记「剪藏/视频/第二个视频.md」', { timeout: 15_000 })
   } finally {
     await r.close()
   }

@@ -55,7 +55,7 @@ test('J / K 走一篇一篇，点开就算读，S 星标、L 稍后读，稍后�
   await expect(page.getByTestId('act-star')).toHaveClass(/on/)
   await page.keyboard.press('l')
   await expect(page.getByTestId('act-later')).toHaveClass(/on/)
-  await expect(page.locator('.toast')).toContainText('已加到稍后读')
+  await expect(page.locator('.toast')).toContainText('已添加到稍后读')
   // 左图标栏稍后读那一格的数
   await expect(page.locator('.ab[data-view="later"] .n')).toHaveText('1')
 
@@ -67,7 +67,7 @@ test('J / K 走一篇一篇，点开就算读，S 星标、L 稍后读，稍后�
   // 再按 L：从稍后读拿掉
   await page.locator('.li, .soc').first().click()
   await page.keyboard.press('l')
-  await expect(page.locator('.toast')).toContainText('已从稍后读拿掉')
+  await expect(page.locator('.toast')).toContainText('已从稍后读移除')
   await expect(page.locator('.ab[data-view="later"] .n')).toHaveCount(0)
 })
 
@@ -79,7 +79,7 @@ test('选中一段：划线、写想法；右栏划线列出来，点一条跳�
   await expect(page.getByTestId('selbar')).toBeVisible()
   await page.getByTestId('selbar').getByRole('button', { name: '划线' }).click()
   await expect(page.locator('mark.hl')).toHaveCount(1)
-  await expect(page.locator('.toast')).toContainText('划线记下了')
+  await expect(page.locator('.toast')).toContainText('已保存划线')
   // 右栏自己开到「划线」
   await expect(page.getByTestId('hl-panel').locator('.hlcard')).toHaveCount(1)
   // 列表这一行带上划线小标
@@ -98,7 +98,7 @@ test('选中一段：划线、写想法；右栏划线列出来，点一条跳�
   // 点第一条划线：改想法 / 删掉
   await page.locator('mark.hl').first().click()
   await expect(page.getByTestId('note-pop')).toBeVisible()
-  await page.getByTestId('note-pop').getByRole('button', { name: '删掉这条划线' }).click()
+  await page.getByTestId('note-pop').getByRole('button', { name: '删除这条划线' }).click()
   await expect(page.locator('mark.hl')).toHaveCount(1)
   await expect(page.getByTestId('hl-panel').locator('.hlcard')).toHaveCount(1)
 

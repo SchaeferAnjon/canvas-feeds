@@ -104,11 +104,11 @@ test('设置 › 软件家族：列出画布笔记、画布今日这些，没装
 test('没有画布笔记的库：底栏说一句，存进画布笔记时带去设置', async () => {
   const r = await launch({ fake: true, noVault: true })
   try {
-    await expect(r.page.getByTestId('status-vault')).toContainText('还没连上画布笔记的库')
+    await expect(r.page.getByTestId('status-vault')).toContainText('未连接画布笔记的库')
     await r.page.locator('.li').first().click()
     await r.page.getByTestId('act-save').click()
-    await expect(r.page.getByTestId('save-dialog')).toContainText('还没有画布笔记的库')
-    await r.page.getByText('去 设置 › 库 选一个').click()
+    await expect(r.page.getByTestId('save-dialog')).toContainText('尚无画布笔记的库')
+    await r.page.getByText('在 设置 › 库 中选择').click()
     await expect(r.page.getByTestId('choose-vault')).toBeVisible()
   } finally {
     await r.close()

@@ -241,7 +241,7 @@ export const Reader = forwardRef<ReaderHandle, {
       const { h, noted } = await api.addHighlight(id, a, text || undefined)
       setHls((x) => [...x, h])
       bumpHls()
-      p.say(noted ? t('划线记下了，也补进了画布笔记「{path}」', { path: noted }) : text ? t('划线和想法记下了，存进画布笔记时一起带上') : t('划线记下了，存进画布笔记时一起带上'))
+      p.say(noted ? t('已保存划线，并已添加到画布笔记「{path}」', { path: noted }) : text ? t('已保存划线和想法，保存到画布笔记时一起写入') : t('已保存划线，保存到画布笔记时一起写入'))
       p.onHighlightsChanged()
     } catch (e) {
       p.say(errText(e))
@@ -329,7 +329,7 @@ export const Reader = forwardRef<ReaderHandle, {
               </button>
             ),
             short && (
-              <button className="lnk" disabled={fullBusy} onClick={() => void fetchFull()} data-testid="fetch-full" data-tip={t('这个源只给了摘要：抓原网页的全文')}>
+              <button className="lnk" disabled={fullBusy} onClick={() => void fetchFull()} data-testid="fetch-full" data-tip={t('此订阅源只提供摘要：抓取原网页全文')}>
                 <Ic n={fullBusy ? 'loading' : 'cloud-download'} s={12} />
                 {fullBusy ? t('正在抓全文…') : t('只有摘要 · 抓全文')}
               </button>
@@ -387,7 +387,7 @@ export const Reader = forwardRef<ReaderHandle, {
             </button>
             <button className="btn sec sm" onClick={p.onSave}>
               <Ic n="save" s={13} />
-              {t('存进画布笔记')}
+              {t('保存到画布笔记')}
             </button>
           </div>
         </div>
@@ -402,7 +402,7 @@ export const Reader = forwardRef<ReaderHandle, {
         {doc && !tipSeen && (
           <p className="t3 foot" data-testid="sel-tip">
             {t('选中一段：划线、写想法、问 AI。')}
-            <button className="ib" aria-label={t('知道了')} data-tip={t('知道了')} onClick={seeTip}>
+            <button className="ib" aria-label={t('好')} data-tip={t('好')} onClick={seeTip}>
               <Ic n="close" s={12} />
             </button>
           </p>
@@ -455,7 +455,7 @@ export const Reader = forwardRef<ReaderHandle, {
             onClick={() => {
               void navigator.clipboard.writeText(sel.range.toString())
               setSel(null)
-              p.say(t('拷好了'))
+              p.say(t('已拷贝'))
             }}
           >
             <Ic n="copy" s={14} />
@@ -472,7 +472,7 @@ export const Reader = forwardRef<ReaderHandle, {
           <div className="ft">
             <span className="sp" />
             {selTr.result && (
-              <button className="btn sec sm" onClick={() => (void navigator.clipboard.writeText(selTr.result!), p.say(t('拷好了')))}>
+              <button className="btn sec sm" onClick={() => (void navigator.clipboard.writeText(selTr.result!), p.say(t('已拷贝')))}>
                 {t('拷贝译文')}
               </button>
             )}
@@ -505,7 +505,7 @@ export const Reader = forwardRef<ReaderHandle, {
                   void api.removeHighlight(h.id).then(() => (setHls((x) => x.filter((y) => y.id !== h.id)), bumpHls()))
                 }}
               >
-                {t('删掉这条划线')}
+                {t('删除这条划线')}
               </button>
             )}
             <span className="sp" />
@@ -513,7 +513,7 @@ export const Reader = forwardRef<ReaderHandle, {
               {t('取消')}
             </button>
             <button className="btn pri sm" data-testid="note-save" onClick={() => void saveNote()}>
-              {note.hl ? t('改好了') : t('记下')}
+              {note.hl ? t('已修改') : t('记下')}
             </button>
           </div>
         </div>

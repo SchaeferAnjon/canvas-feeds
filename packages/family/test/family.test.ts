@@ -134,7 +134,7 @@ describe('家族页上画什么', () => {
     expect(v.linked[1]!.rows.map((r) => r.id)).toEqual(['cf-later'])
     expect(v.more.map((a) => a.id)).toEqual(['pararead', 'meetcaption', 'bookmarkkeeper', 'chatcards', 'askfree', 'getnewword', 'typeright', 'dispatch'])
     // 没装画布笔记：库那一行说装了以后怎样、不能点；外观照样能链到外观页
-    expect(v.linked[0]!.rows[0]).toMatchObject({ dot: false, right: null, desc: '装了以后：打开就认画布笔记上次开的库，不用另外选' })
+    expect(v.linked[0]!.rows[0]).toMatchObject({ dot: false, right: null, desc: '安装后自动使用画布笔记上次打开的库，无需另选' })
     expect(v.linked[0]!.rows[1]!.right).toEqual({ type: 'go', go: 'followNotes', text: '去外观' })
     // 装了：库那一行亮点、能去库
     const on = familyView(base({ host: 'canvas-feeds', hostVersion: '0.1.0', knows: [], installed: { 'canvas-notes': { path: '/Applications/Canvas Notes.app', version: '0.5.14' } } }))
@@ -154,10 +154,10 @@ describe('家族页上画什么', () => {
     const v = familyView(base())
     const ct = v.linked[0]!
     expect(ct.installed).toBeNull()
-    expect(ct.rows[0]).toMatchObject({ right: { type: 'after' }, desc: '装了以后：待办点开能直接跳过去' })
-    expect(ct.rows[1]).toMatchObject({ dot: false, right: null, desc: '装了以后：打开就认这个库，不用另外选' })
+    expect(ct.rows[0]).toMatchObject({ right: { type: 'after' }, desc: '安装后可从待办直接跳转' })
+    expect(ct.rows[1]).toMatchObject({ dot: false, right: null, desc: '安装后自动使用此库，无需另选' })
     const bk = v.linked.find((a) => a.id === 'bookmarkkeeper')!
-    expect(bk.rows[0]!.right).toEqual({ type: 'go', go: 'plBook', text: '在插件里设' })
+    expect(bk.rows[0]!.right).toEqual({ type: 'go', go: 'plBook', text: '插件设置' })
   })
 
   it('装了：开关照库里的（没拨过照默认），状态那行前面一颗点、库名换进去', () => {
@@ -165,7 +165,7 @@ describe('家族页上画什么', () => {
     const ct = v.linked[0]!
     expect(ct.installed?.version).toBe('0.3.0')
     expect(ct.rows[0]!.right).toEqual({ type: 'toggle', on: false })
-    expect(ct.rows[1]).toMatchObject({ dot: true, desc: '画布今日也在用「我的库」：清单里每一条就是这边笔记里的一行' })
+    expect(ct.rows[1]).toMatchObject({ dot: true, desc: '画布今日也在使用「我的库」：每条任务对应笔记中的一行' })
   })
 
   it('版本不够写「先更新…」：那边的软件还不会、本软件的代码还不会（总站新加的联动）', () => {

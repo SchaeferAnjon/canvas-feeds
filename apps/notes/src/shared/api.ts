@@ -10,6 +10,7 @@ import type { ApiId, LocalId } from '@cn/ai-engines/shared'
 import type { AppSettings, SettingsPatch } from './appearance'
 import type { ThemeFile } from './vscode-theme'
 import type { HomeConfig } from './home'
+import type { ConflictKind, ConflictSide } from '@cn/format'
 import type { NoteKind } from './layout'
 import type { DiffResult, DiffSource } from './diff'
 import type { EmbedModelStatus } from './search'
@@ -83,8 +84,13 @@ export interface GitState {
   branch: string | null
   /** 库正在 rebase / merge（同步的 pull --rebase 途中，或终端里做到一半）：底栏写「正在同步」，提交、同步先不让点 */
   busy: 'rebase' | 'merge' | null
-  /** 没提交的文件；internal：软件自己的文件（主进程照 @cn/git 的 isInternalPath 标） */
-  changes: { path: string; code: string; internal?: boolean }[]
+  /**
+   * 没提交的文件；internal：软件自己的文件（主进程照 @cn/git 的 isInternalPath 标）；
+   * state：应用的状态文件（读到哪、书桌、左栏……，@cn/format 的 isStateFile）：底栏不数、不列，跟着下一次提交、同步带上（task-urq7b）
+   */
+  changes: { path: string; code: string; internal?: boolean; state?: boolean }[]
+  /** 同步出的、还没解决的冲突（库里 .canvas-notes/冲突/，task-urq7b） */
+  conflicts: ConflictItem[]
   /** 本周（周一起）的提交数 */
   weekCommits: number
   hasRemote: boolean
@@ -98,6 +104,8 @@ export interface GitState {
   autoCommitError: { at: number; text: string } | null
   /** 自动同步开着（设置 › Git和同步）、有远程时下次同步的时间（毫秒）；只在点时同步是 null */
   nextSync: number | null
+  /** 软件正在同步（自动同步、点的、打开时先拉）：在拉还是在推，推送量得到时传了多少（字节）；没在同步是 null */
+  syncing: { step: 'pull' | 'push'; sent?: number; total?: number } | null
 }
 
 /** 每天备份一份（设置 › Git和同步）：上次备好的时间、文件、没备成的原因 */
@@ -126,10 +134,44 @@ export interface RestoreResult {
   folder: string | null
 }
 
-export type SyncOutcome =
-  | { kind: 'no-remote' }
-  | { kind: 'conflict'; message: string }
-  | { kind: 'ok'; committed: string | null; pulled: number; pushed: boolean }
+export type SyncOutcome = { kind: 'no-remote' } | { kind: 'ok'; committed: string | null; pulled: number; pushed: boolean; conflicts: { kind: ConflictKind; path: string; copy: string }[] }
+
+/** 一个没解决的同步冲突（底栏「N 个冲突」的一行、那篇顶上的提示条） */
+export interface ConflictItem {
+  id: string
+  kind: ConflictKind
+  /** 原处 */
+  path: string
+  /** 副本（笔迹是记录旁边那份） */
+  copy: string
+  /** 挂在哪一篇上（md 是它自己，笔迹是它那块白板 / 笔记；别的文件是 null） */
+  note: string | null
+  /** 列表里写的名字 */
+  name: string
+  copyFrom: ConflictSide
+  keptFrom: ConflictSide
+  /** 这台是哪一边（主进程 mineSide 认）：copy 副本那边、kept 原处那边、null 都不是。解决页左边是这台的那一版 */
+  mine: 'copy' | 'kept' | null
+}
+
+/** 解决页要的两版：kept 原处现在的字、copyText 副本现在的字（file 两个都是 null），remote 笔迹远程那一版 */
+export interface ConflictDetail {
+  id: string
+  kind: ConflictKind
+  path: string
+  copy: string
+  copyFrom: ConflictSide
+  keptFrom: ConflictSide
+  mine: 'copy' | 'kept' | null
+  kept: string | null
+  copyText: string | null
+  remote: string | null
+  /** 读这两版时它们的指纹：完成合并时原样交回，主进程对不上（打开之后又改过）就不写 */
+  stamp: string
+}
+
+/** 完成合并：md 给勾出来的字；笔迹、别的文件三选一（这台的 = 左边那栏、另一台的、都保留）；stamp 是 ConflictDetail 的 */
+export type ConflictResolve = ({ kind: 'md'; text: string } | { kind: 'pick'; pick: 'mine' | 'theirs' | 'both' }) & { stamp: string }
 
 /** 旧白板转成「## 列名」写法（main/board.ts）：转好的字、转之前的字（撤回用）、那次提交、几列几张卡 */
 export interface BoardConverted {
@@ -332,22 +374,22 @@ export interface CnApi {
   trashFiles(paths: string[]): Promise<void>
   /** 速记：一句话进收件箱，返回新文件路径 */
   capture(text: string): Promise<string>
-  /** 网页里剪的一段进收件箱（带来源），返回新文件路径；folder：这个网站选了剪进一个文件夹（'' 是库的最外层），卡片进它 */
-  clipToInbox(clip: Clip & { folder?: string }): Promise<string>
-  /** 网页右键图「剪成卡片」：收件箱（或 folder）新建一张卡片，图存进它的附件；alt 是图注，title、url 是来源一行（回到那张图） */
-  clipImageCard(c: { src: string; alt: string; title: string; url: string; name?: string; folder?: string }): Promise<string>
-  /** 网页上剪成卡片的那几张（frontmatter 的 source 是这一页，# 后面不算）：网页上打 💬 */
+  /** 网页右键链接「剪进收件箱」：那个链接进收件箱一张（带来源），返回新文件路径 */
+  clipToInbox(clip: Clip): Promise<string>
+  /** 网页上剪成卡片的那几张（以前剪的，frontmatter 的 source 是这一页，# 后面不算）：网页上打 💬 */
   webCards(url: string): Promise<{ path: string; text: string }[]>
   /**
-   * 整页剪藏右栏开着的网页（AI 的 /剪藏这一页、网页面板的剪刀按钮都用它）：正文转成 md 进收件箱新的一篇，
-   * frontmatter 带 created 和 source，单独一次提交（可撤回）；返回新文件的库内路径和那次提交（AI 的回答下面画「改了1个文件 · 撤回」用）。
-   * webUrl 是右栏开着的网址：当前网页不是它时，找开着这个网址的那个标签剪。folder：这个网站选了剪进一个文件夹时进它（不给进收件箱）。
+   * 整页剪藏右栏开着的网页（引号按钮、⋯、右键、⌘K、AI 的 /剪藏这一页）：正文转成 md 另建一篇（dest.folder，名字 dest.name 或网页标题），
+   * frontmatter 带 created、source（dest.pair：和网站配对的 read-along）；dest.link 那篇（配对的）末尾加一行双链指到它；一次提交（可撤回）。
+   * 返回新文件的库内路径和那次提交（AI 的回答下面画「改了1个文件 · 撤回」用）。webUrl 是右栏开着的网址：当前网页不是它时，找开着这个网址的那个标签剪
    */
-  clipCurrentPage(arg?: { webUrl?: string | null; folder?: string | null }): Promise<{ path: string; commit: CommitInfo | null }>
+  clipCurrentPage(webUrl: string | null, dest: { folder: string; name?: string; link?: string; pair?: string }): Promise<{ path: string; commit: CommitInfo | null }>
   /** Chrome 的用户（导入登录用） */
   chromeProfiles(): Promise<{ id: string; name: string; account?: string }[]>
   /** 把 Chrome 某个用户的登录状态导入内置浏览器 */
-  importChrome(profileId: string): Promise<{ imported: number; expired: number; skipped: number }>
+  importChrome(profileId: string): Promise<{ imported: number; expired: number; skipped: number; sites: string[] }>
+  /** 启动时主题套上、画过一帧了：主进程这时才显示窗口（ui-b A10） */
+  lookReady(): void
   /** 问 AI 一次；id 用来中途停；opts：用哪家哪个模型想多久（/ 命令跟着输入框底行）、一起给的库里的图 */
   aiAsk(id: number, system: string, prompt: string, opts?: AiAskOpts): Promise<string>
   /** 「存成命令」的对照：那次提交前面那一版的全文（那时还没有这一篇是 null）、现在的全文、两边的提交号、现在有没有没提交的字 */
@@ -408,10 +450,12 @@ export interface CnApi {
   boardCommit(paths: string[], message: string): Promise<string | null>
   /** 撤回 boardCommit 那一次（反向提交） */
   boardRevert(hash: string): Promise<string>
-  /** 白板笔迹（附件/<白板>/笔迹.ink，@cn/format 的 ink.ts）的全文；没有这个文件是 '' */
+  /** 白板笔迹（附件/<白板>/笔迹.ink，@cn/format 的 ink.ts）的全文；路径是 .pdf 时读那份 PDF 的 附件/<PDF 名>/笔迹.ink；没有这个文件是 '' */
   inkRead(notePath: string): Promise<string>
   /** 写白板笔迹（盘上的和 base 不一样先按编号合并），写完提交这一个文件 */
   inkWrite(notePath: string, text: string, base: string, message: string): Promise<InkWriteResult>
+  /** 自带贴纸第一次用：把这张 SVG 拷进库里的 附件/贴纸/<k>.svg（已经有了不动），拷了提交这一个文件 */
+  decorSticker(k: string, svg: string): Promise<{ path: string; added: boolean }>
   /** 数据库一次改好几篇（关联两边写、补上对不上的、撤回）：before 和盘上不一样就一篇都不写；写好一次提交 */
   baseWrite(writes: { path: string; before: string; after: string }[], message: string): Promise<BaseWriteResult>
   /** 数据库 AI 列（task-i921u）：跑一批（一次 3 格，写好一格存一格，跑完或停下一次提交）、停下、撤回这一批 */
@@ -440,6 +484,10 @@ export interface CnApi {
   /** 提交所有改动；没有改动时返回 null */
   commit(): Promise<CommitInfo | null>
   sync(): Promise<SyncOutcome>
+  /** 解决页要的两版（task-urq7b） */
+  conflictDetail(id: string): Promise<ConflictDetail>
+  /** 完成合并：写回、副本进废纸篓、提交、马上同步一次；返回提交号。打开解决页之后两版又改过：什么都不写，返回 changed（界面重读） */
+  resolveConflict(id: string, how: ConflictResolve): Promise<{ hash: string | null } | { changed: true }>
   /** hideInternal：跳过只动了软件自己设置的提交、不列设置文件（CN-116） */
   history(limit: number, opts?: { hideInternal?: boolean }): Promise<CommitInfo[]>
   /** 一次提交的说明、时间、改了哪几篇（AI 回答里的 canvas-notes://commit/<号> 预览卡）；库里没有这次提交是 null */
@@ -509,6 +557,8 @@ export interface CnApi {
   onOpenNoteAt(cb: (a: { file: string; line?: number; folder?: boolean }) => void): () => void
   /** 文件增删 */
   onFilesChanged(cb: () => void): () => void
+  /** 同步开始、走到下一步、推送传了一截、结束（GitState.syncing 变了） */
+  onSyncState(cb: () => void): () => void
   updateStatus(): Promise<UpdateState>
   /** 现在查一次；出错时 ok 为 false，error 是看得懂的话 */
   checkUpdate(): Promise<{ ok: boolean; error?: string; state: UpdateState }>
@@ -548,10 +598,14 @@ export interface CnApi {
   /** 上手卡的链接：拿 Key 的页面（api）、本机模型的官网（local） */
   aiOpenPage(id: ApiId | LocalId): Promise<void>
   /** 装 Claude Code（官方安装命令，输出一行行从 onAiCcLine 来） */
-  aiCcInstall(): Promise<{ ok: true } | { ok: false; error: string }>
+  aiCcInstall(mode?: 'install' | 'repair'): Promise<{ ok: true } | { ok: false; error: string }>
   onAiCcLine(cb: (line: string) => void): () => void
   /** 登录 Claude Code：打开浏览器，等它登好 */
   aiCcLogin(): Promise<{ ok: boolean; error?: string }>
+  /** 停下正在等浏览器的登录 */
+  aiCcLoginCancel(): Promise<void>
+  /** `claude auth status` 说登好了没有 */
+  aiCcStatus(): Promise<{ loggedIn: boolean }>
   /**
    * 全能模式（2026-11-19，默认开）：开着时 AI 能读写这台 Mac 上的文件、跑命令、上网、开子 Agent，不停下来问；关着只在库里动手。
    * AI 对话和读 PDF 共用，记在软件设置目录；开着的 AI 面板收到 onAiPrefsChanged
@@ -572,6 +626,9 @@ export interface CnApi {
   aiCliCheck(id: EngineId): Promise<EngineInfo>
   /** 「更新到 x」：跑这家官方的更新（claude update、codex update、opencode upgrade、npm / brew 升 gemini），跑完重读版本、再自查；没更新成写在 update 里 */
   aiCliUpdate(id: EngineId): Promise<EngineInfo>
+  /** 「安装」（没找到）、「修复」（找到了运行不了）：照官方装法装在用户目录，输出一行行从 onAiCliLine 来；没装上给一句人话和输出（「看详情」） */
+  aiCliInstall(id: EngineId, mode: 'install' | 'repair'): Promise<{ ok: true; info: EngineInfo } | { ok: false; error: string; log: string[] }>
+  onAiCliLine(cb: (m: { id: EngineId; line: string }) => void): () => void
   /** AI 浮窗、边读边问头上的引擎菜单：改「AI 对话」用哪家（= 设置 › AI 里那一行），不动默认 */
   aiSetEngine(id: EngineId): Promise<void>
   /** 设置 › AI 改了（设置页、引擎菜单）：开着的 AI 面板重新取用哪家 */
@@ -690,7 +747,8 @@ export interface DuplicatePair {
 /** file：归类和改名（收件箱里的挪进课程、项目、生活、写作、素材，顺手起好名字） */
 /** viz：今天卡得最久的几处做的可视化（新的 HTML，挂到读 PDF 笔记那一段） */
 /** unsure：AI 拿不准的一对（把握 0.5 到 0.75），你来定连不连；recheck：已经收下的旧「相关：」行复查下来判成不相关，建议去掉（task-h7oy8） */
-export type DreamGroup = 'attach' | 'file' | 'viz' | 'link' | 'unsure' | 'recheck' | 'dup' | 'week' | 'alias' | 'entry'
+/** broken：一篇里指着库里没有的东西的链接（失效链接，只是提醒，main/dream-broken.ts） */
+export type DreamGroup = 'attach' | 'file' | 'viz' | 'link' | 'unsure' | 'recheck' | 'dup' | 'broken' | 'week' | 'alias' | 'entry'
 
 export interface DreamItem {
   id: string
@@ -710,7 +768,7 @@ export interface DreamItem {
   state: 'pending' | 'taken' | 'dropped'
   /** 收下后在当前分支上的提交号 */
   taken?: string
-  /** 上次收下时合不上、留着没收：为什么（「你后来删了这篇」）；列表上标出来，收下了就清掉 */
+  /** 上次收下时合不上、留着没收：为什么（「此笔记已删除」）；列表上标出来，收下了就清掉 */
   conflict?: string
   /** 归类和改名：从哪挪到哪（按用户说的重做过的是重做后的） */
   move?: { from: string; to: string }
@@ -743,6 +801,8 @@ export interface DreamItem {
   }
   /** 建议给这篇加别名（D1）：这几个写法在别的笔记里指的都是它 */
   alias?: { path: string; names: string[] }
+  /** 失效链接（broken 组）：这篇里每一处，第几行（1 起）、链接原样、指着的名字 */
+  broken?: { line: number; text: string; name: string }[]
   /** 建议建词条页（C1）：库里几篇提到它、还没有讲它的一篇；只是建议，没有提交，点了才建 */
   entry?: { name: string; count: number; notes: string[] }
   /** 老图挪进各篇自己的附件文件夹：每张从哪到哪、不挪的和原因、改了几处链接（预览标签按笔记分组列出来） */

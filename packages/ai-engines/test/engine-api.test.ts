@@ -71,7 +71,7 @@ describe('直接问接口', () => {
       res.writeHead(401, { 'content-type': 'application/json' })
       res.end('{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}')
     }
-    await expect(verifyKey('anthropic', 'sk-ant-bad', env())).rejects.toMatchObject({ status: 401, message: expect.stringContaining('这把Key Anthropic不认（401）') })
+    await expect(verifyKey('anthropic', 'sk-ant-bad', env())).rejects.toMatchObject({ status: 401, message: expect.stringContaining('Anthropic 不接受这个 Key（401）') })
   })
 
   it('验 Key：拉到模型，推荐的排第一，名字去掉 Claude', async () => {
@@ -113,12 +113,12 @@ describe('直接问接口', () => {
 
   it('没填 Key：说清楚去哪填', async () => {
     const e = apiEngine('anthropic', { key: () => undefined })
-    await expect(e.run({ prompt: '问', system: '', cwd: tmpdir(), signal: new AbortController().signal, onText: () => {} })).rejects.toThrow('还没填Anthropic的Key')
+    await expect(e.run({ prompt: '问', system: '', cwd: tmpdir(), signal: new AbortController().signal, onText: () => {} })).rejects.toThrow('未设置 Anthropic 的 Key：在 AI 栏或设置 › AI 中添加')
   })
 
   it('要动手却没有自带的 OpenCode：说清楚，不悄悄改成只聊天', async () => {
     const e = apiEngine('anthropic', { key: () => 'sk-ant-1234567', opencode: () => null })
-    await expect(e.run({ prompt: '问', system: '', cwd: tmpdir(), signal: new AbortController().signal, onText: () => {}, mcp: { url: 'http://x', token: 't', tools: [] } })).rejects.toThrow('软件自带的OpenCode不在')
+    await expect(e.run({ prompt: '问', system: '', cwd: tmpdir(), signal: new AbortController().signal, onText: () => {}, mcp: { url: 'http://x', token: 't', tools: [] } })).rejects.toThrow('找不到内置的 OpenCode')
   })
 
   it('全能模式不给 mcp、没有自带 OpenCode（ParaRead 没打包它）：照旧直接问接口，不报错', async () => {
@@ -143,7 +143,7 @@ describe('直接问接口', () => {
         const r = await e.run({ prompt: '用户说：\n你好', system: '系统', cwd: dir, omni: true, signal: new AbortController().signal, onText: () => {} })
         expect(r.text).toContain('它自己写文件 a1；')
         expect(r.text).toContain('MCP ；')
-        expect(r.text).toContain(`设置 ${bundledConfig('anthropic', true)}`)
+        expect(r.text).toContain(`设置 ${bundledConfig('anthropic', 'omni')}`)
         expect(seen).toEqual([])
       } finally {
         delete process.env.FAKE_ACP_ARGS
@@ -154,10 +154,10 @@ describe('直接问接口', () => {
     }
   })
 
-  it('出错说成人话：余额、太快、模型没有', () => {
-    expect(httpProblem('DeepSeek', 402, 'Insufficient Balance').message).toContain('余额不够')
-    expect(httpProblem('Anthropic', 429, 'rate').message).toContain('太快了')
-    expect(httpProblem('Anthropic', 404, 'model: x').message).toContain('没有这个模型')
+  it('出错说成人话：余额不足、请求过于频繁、没有此模型', () => {
+    expect(httpProblem('DeepSeek', 402, 'Insufficient Balance').message).toContain('余额不足')
+    expect(httpProblem('Anthropic', 429, 'rate').message).toContain('请求过于频繁')
+    expect(httpProblem('Anthropic', 404, 'model: x').message).toContain('没有此模型')
   })
 })
 
@@ -216,7 +216,7 @@ describe('设置里的叫法和挑选', () => {
 
 describe('自带 OpenCode 的配置', () => {
   it('只开这一家、不自动升级、不分享；全能模式关着拒改文件和跑命令', () => {
-    expect(JSON.parse(bundledConfig('anthropic', true, 'claude-sonnet-5-5'))).toEqual({
+    expect(JSON.parse(bundledConfig('anthropic', 'omni', 'claude-sonnet-5-5'))).toEqual({
       permission: { '*': 'allow' },
       enabled_providers: ['anthropic'],
       model: 'anthropic/claude-sonnet-5-5',
@@ -224,7 +224,7 @@ describe('自带 OpenCode 的配置', () => {
       autoupdate: false,
       share: 'disabled',
     })
-    expect(JSON.parse(bundledConfig('deepseek', false)).permission).toMatchObject({ edit: 'deny', bash: 'deny' })
+    expect(JSON.parse(bundledConfig('deepseek', 'locked')).permission).toMatchObject({ edit: 'deny', bash: 'deny' })
   })
 
   // 免费模型关干净了没有：在隔离的家目录里跑 opencode models，只能列出这一家的
@@ -236,7 +236,7 @@ describe('自带 OpenCode 的配置', () => {
       const run = (extra: Record<string, string>) => execFileSync(oc!, ['models'], { env: { HOME: home, PATH: '/usr/bin:/bin', TMPDIR: tmpdir(), ...xdg, ...extra }, encoding: 'utf8', timeout: 120_000 })
       const free = run({}).split('\n').filter(Boolean)
       expect(free.some((m) => m.startsWith('opencode/'))).toBe(true)
-      const ours = run({ ANTHROPIC_API_KEY: 'sk-ant-test', OPENCODE_CONFIG_CONTENT: bundledConfig('anthropic', true) }).split('\n').filter(Boolean)
+      const ours = run({ ANTHROPIC_API_KEY: 'sk-ant-test', OPENCODE_CONFIG_CONTENT: bundledConfig('anthropic', 'omni') }).split('\n').filter(Boolean)
       expect(ours.length).toBeGreaterThan(0)
       expect(ours.every((m) => m.startsWith('anthropic/'))).toBe(true)
     } finally {

@@ -1,6 +1,7 @@
 /**
  * 测试用的源：127.0.0.1 上系统给的随机端口（不用 8765），一个 RSS（/feed.xml，带全文）、一个只给摘要的 Atom（/short.atom，原网页在 /page/…）、
- * 一张 OPML（/subs.opml），一个网页（/blog，<link rel=alternate> 指到 /feed.xml）。测试不上真的网。
+ * 一张 OPML（/subs.opml），一个网页（/blog，<link rel=alternate> 指到 /feed.xml）；
+ * 原网页那一格点链接用的：源 /links.xml 只有一篇，原网页 /links/page 上一个新窗口打开的链接、一个普通链接、一个同页锚点（#far）。测试不上真的网。
  */
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -88,6 +89,20 @@ export async function startFeedServer(): Promise<FeedServer> {
         .end(
           `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>English blog</title><link>${base}/en</link><item><title>Prompt caching saves money</title><link>${base}/en/1</link><guid>${base}/en/1</guid><pubDate>Tue, 24 Nov 2026 08:00:00 GMT</pubDate><description>${esc('<p>Last month I switched every script to cached prompts.</p><p>The cache only matches an identical prefix, so put the stable parts first.</p><p>Long system prompts plus caching cut the bill by an order of magnitude.</p>')}</description></item></channel></rss>`,
         )
+    // 原网页那一格点链接：新窗口打开的、普通的、同页锚点
+    if (u === '/links.xml')
+      return void res
+        .writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8' })
+        .end(
+          `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>链接测试</title><link>${base}/links</link><item><title>带三种链接的一篇</title><link>${base}/links/page</link><guid>${base}/links/page</guid><pubDate>Tue, 24 Nov 2026 08:00:00 GMT</pubDate><description>${esc('<p>原网页上有三种链接。</p>')}</description></item></channel></rss>`,
+        )
+    if (u === '/links/page')
+      return void res
+        .writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+        .end(
+          `<!doctype html><html><head><title>三种链接</title><style>a{display:block;font-size:20px;padding:8px}</style></head><body><h1 id="top">三种链接</h1><a id="blank" href="${base}/elsewhere/new" target="_blank">新窗口打开</a><a id="plain" href="/elsewhere/plain">普通链接</a><a id="anchor" href="#far">跳到文末</a><div style="height:3000px"></div><h2 id="far">文末</h2><div style="height:2000px"></div></body></html>`,
+        )
+    if (u.startsWith('/elsewhere/')) return void res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><html><head><title>别的网页</title></head><body><h1>别的网页 ${esc(u)}</h1></body></html>`)
     if (u.startsWith('/media/')) return void res.writeHead(200, { 'content-type': 'video/mp4' }).end(Buffer.alloc(0))
     if (u.startsWith('/img/')) return void res.writeHead(200, { 'content-type': 'image/png' }).end(PNG)
     res.writeHead(404).end('not found')

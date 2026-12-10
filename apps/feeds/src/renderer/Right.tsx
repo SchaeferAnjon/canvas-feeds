@@ -3,7 +3,7 @@
  * - AI：和画布笔记同一个对话框（@cn/ai-chat：你问的那句、回答头、回答下面那排、输入框底行谁来答 · 模型 · effort），一篇文章一段对话；
  *   头上写「看得到」这篇文章、几处划线；回答里的「第 N 段」点了跳过去。
  * - 划线：这篇的划线和想法，点一条跳到正文那一处；「连同划线存进画布笔记」。
- * - 原网页：<webview> 开原文（内置的 Chromium，登录态和画布笔记的内置浏览器分开），能刷新、在浏览器里打开。
+ * - 原网页：<webview> 开原文（内置的 Chromium，登录态和画布笔记的内置浏览器分开），能刷新、在浏览器里打开；网页里点的链接交给系统浏览器，这一格留在原文。
  */
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AiInput, useComposer, useConvPick } from '@cn/ai-chat/composer'
@@ -49,7 +49,7 @@ export function Right(p: {
           </button>
         ))}
         <span className="acts">
-          <button className="ib" aria-label={t('收起右栏')} data-tip={t('收起右栏 ⌥⌘\\')} onClick={p.onClose}>
+          <button className="ib" aria-label={t('隐藏右栏')} data-tip={t('隐藏右栏 ⌥⌘\\')} onClick={p.onClose}>
             <Ic n="close" s={14} />
           </button>
         </span>
@@ -143,7 +143,7 @@ function AiTab({ row, reader, ask, say }: { row: ArticleRow | null; reader: RefO
   return (
     <div className="chat reading-ai ai" data-testid="ai-panel">
       <div className="sees" data-testid="ai-sees">
-        <span className="t3">{t('看得到')}</span>
+        <span className="t3">{t('可读取')}</span>
         <span className="pill acc">
           <Ic n="note" s={11} />
           {t('这篇文章')}
@@ -230,13 +230,13 @@ function AiTab({ row, reader, ask, say }: { row: ArticleRow | null; reader: RefO
                 aria-checked={noteOn}
                 aria-label={t('问答记进这篇的笔记')}
                 data-testid="note-asks"
-                data-tip={noted ? t('答一条记一条，记进画布笔记里的「{path}」', { path: noted }) : t('这篇存进画布笔记时，已有的问答一起写进去；存过以后答一条记一条')}
+                data-tip={noted ? t('答一条记一条，记进画布笔记里的「{path}」', { path: noted }) : t('此文章保存到画布笔记时，一并写入已有问答；保存后每条新问答自动写入')}
                 data-side="above-start"
                 onClick={() => void saveSettings({ noteAsks: !noteOn })}
               >
                 <span className="sw" aria-hidden="true" />
                 <span className="nm">{t('记笔记')}</span>
-                <span className={'say' + (noted ? '' : ' t3')}>{noted ? `·《${noted.split('/').pop()!.replace(/\.md$/, '')}》` : t('· 存进画布笔记后才记')}</span>
+                <span className={'say' + (noted ? '' : ' t3')}>{noted ? `·《${noted.split('/').pop()!.replace(/\.md$/, '')}》` : t('· 保存到画布笔记后才记录')}</span>
               </button>
             </div>
           }
@@ -287,7 +287,7 @@ function HlTab({ row, reader, onSave }: { row: ArticleRow | null; reader: RefObj
       <div className="hl-ft">
         <button className="btn pri sm" onClick={onSave}>
           <Ic n="save" s={13} />
-          {hls.length ? t('连同划线存进画布笔记') : t('存进画布笔记')}
+          {hls.length ? t('连同划线保存到画布笔记') : t('保存到画布笔记')}
         </button>
       </div>
     </div>
@@ -320,12 +320,13 @@ function WebTab({ row }: { row: ArticleRow | null }) {
         <button className="ib" data-tip={t('刷新')} aria-label={t('刷新')} onClick={() => view.current?.reload?.()}>
           <Ic n="refresh" s={13} />
         </button>
-        <button className="ib" data-tip={t('在浏览器里打开')} aria-label={t('在浏览器里打开')} data-testid="web-external" onClick={() => void api.openExternal(url)}>
+        <button className="ib" data-tip={t('在浏览器中打开')} aria-label={t('在浏览器中打开')} data-testid="web-external" onClick={() => void api.openExternal(url)}>
           <Ic n="link-external" s={13} />
         </button>
       </div>
+      {/* allowpopups：新窗口打开的链接才会交到主进程，由它转给系统浏览器（不开就被直接拦掉，点了没反应） */}
       {/* @ts-expect-error webview 是 Electron 的标签，React 不认 */}
-      <webview ref={view} key={row.url} src={row.url} partition="persist:feeds-web" class="wv" />
+      <webview ref={view} key={row.url} src={row.url} partition="persist:feeds-web" allowpopups="true" class="wv" />
     </div>
   )
 }

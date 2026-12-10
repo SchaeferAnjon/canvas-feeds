@@ -32,9 +32,9 @@ const PAGES: { id: SettingsPage; icon: CodiconName; name: string; desc: string }
   { id: 'today', icon: 'home', name: T('今日一版'), desc: T('首页那一版报纸：几点出、每版几条、版面、你的口味') },
   { id: 'look', icon: 'symbol-color', name: T('外观'), desc: T('主题、界面风格、窗口背景；默认跟画布笔记') },
   { id: 'fetch', icon: 'rss', name: T('抓取'), desc: T('本机抓取：多久抓一轮、RSSHub 地址、OPML') },
-  { id: 'vault', icon: 'library', name: T('库'), desc: T('存进画布笔记的那个库、默认放哪') },
+  { id: 'vault', icon: 'library', name: T('库'), desc: T('保存到画布笔记的库和默认位置') },
   { id: 'ai', icon: 'sparkle', name: T('AI'), desc: T('摘要和问这篇用哪一家') },
-  { id: 'family', icon: 'multiple-windows', name: T('软件家族'), desc: T('画布笔记、画布今日、ParaRead 这些和画布订阅一家的软件') },
+  { id: 'family', icon: 'multiple-windows', name: T('软件家族'), desc: T('画布笔记、画布今日、ParaRead 等同一开发者的应用') },
 ]
 
 const SKIN_EN: Record<string, string> = { mint: 'Mint', sky: 'Sky', sakura: 'Sakura', lilac: 'Lilac', stone: 'Stone', pine: 'Pine', petrol: 'Deep lake', cocoa: 'Cocoa', ink: 'Ink', graphite: 'Graphite' }
@@ -43,7 +43,7 @@ export function SettingsDialog({ page: first, onClose, say: _say }: { page: Sett
   const [page, setPage] = useState<SettingsPage>(first)
   useEffect(() => setPage(first), [first])
   const cur = PAGES.find((p) => p.id === page)!
-  const text = useMemo(() => ({ title: t('设置'), nav: t('设置分页'), close: t('关闭设置'), closeTip: t('关闭设置 esc'), saved: (hint: string) => t('已存 · {hint}', { hint }), undo: t('撤回') }), [])
+  const text = useMemo(() => ({ title: t('设置'), nav: t('设置分页'), close: t('关闭设置'), closeTip: t('关闭设置 esc'), saved: (hint: string) => t('已保存 · {hint}', { hint }), undo: t('撤销') }), [])
   const sections = [{ pages: PAGES.map((p) => ({ id: p.id, name: t(p.name), icon: p.id === 'ai' ? <AiIc s={16} /> : <Codicon name={p.icon} size={16} /> })) }]
   return (
     <SettingsShell text={text} sections={sections} page={page} onPage={(id) => setPage(id as SettingsPage)} onClose={onClose}>
@@ -68,8 +68,8 @@ function useChange() {
   }
 }
 
-const on = (name: string) => t('打开了「{name}」', { name })
-const off = (name: string) => t('关掉了「{name}」', { name })
+const on = (name: string) => t('已打开「{name}」', { name })
+const off = (name: string) => t('已关闭「{name}」', { name })
 
 function GeneralPage() {
   const s = useData().state!.settings
@@ -87,7 +87,7 @@ function GeneralPage() {
               ['zh', '中文'],
               ['en', 'English'],
             ]}
-            onChange={(lang) => change({ lang }, { lang: s.lang }, t('界面语言换了'))}
+            onChange={(lang) => change({ lang }, { lang: s.lang }, t('已更改界面语言'))}
           />
         </Row>
       </Group>
@@ -147,9 +147,9 @@ function UpdateRow({ onFlip }: { onFlip: (on: boolean) => void }) {
           <span className={err && !err.soft ? 'uerr' : undefined} data-testid="update-line">
             {t('版本 {v}', { v: state!.version })}
             {st && ` · ${updateLine(st, s.autoUpdate, lang)}`}
-            {canCheck && step(err ? t('再查一次') : t('现在查一次'), () => void check(), 'update-check')}
+            {canCheck && step(err ? t('重新检查') : t('立即检查'), () => void check(), 'update-check')}
             {st?.phase === 'ready' && step(t('重启更新'), () => void api.installUpdate(), 'update-install')}
-            {st?.phase === 'ready' && step(t('看看改了什么'), () => void api.openRelease(), 'update-notes')}
+            {st?.phase === 'ready' && step(t('查看更新内容'), () => void api.openRelease(), 'update-notes')}
           </span>
           {st?.phase === 'downloading' && (
             <i className="ubar" aria-hidden>
@@ -178,23 +178,23 @@ function TodaySettings() {
   return (
     <>
       <Group title={t('首页')}>
-        <Row id="startPage" label={t('打开时先看今日一版')} desc={t('关着时打开就是文章列表；今日一版在左图标栏最上面')}>
-          <Toggle on={s.startPage === 'today'} label={t('打开时先看今日一版')} onChange={(v) => change({ startPage: v ? 'today' : 'list' }, { startPage: s.startPage }, v ? on(t('打开时先看今日一版')) : off(t('打开时先看今日一版')))} />
+        <Row id="startPage" label={t('打开时显示今日一版')} desc={t('关着时打开就是文章列表；今日一版在左图标栏最上面')}>
+          <Toggle on={s.startPage === 'today'} label={t('打开时显示今日一版')} onChange={(v) => change({ startPage: v ? 'today' : 'list' }, { startPage: s.startPage }, v ? on(t('打开时显示今日一版')) : off(t('打开时显示今日一版')))} />
         </Row>
       </Group>
       <Group title={t('怎么编')}>
-        <Row id="slots" label={t('几点出')} desc={t('一天几版，逗号隔开；软件开着时到点自己编（用 设置 › AI 里那一家）')}>
+        <Row id="slots" label={t('几点出')} desc={t('一天几版，用逗号分隔；应用打开时到点自动生成（使用 设置 › AI 中的引擎）')}>
           <form
             className="hub"
             onSubmit={(ev) => {
               ev.preventDefault()
               const list = slots.split(/[,，、\s]+/).filter(Boolean)
-              setEd({ slots: list }, t('今日一版几点出改好了'))
+              setEd({ slots: list }, t('已更改今日一版的时间'))
             }}
           >
             <input className="field" value={slots} placeholder="07:00, 13:00, 21:00" onChange={(ev) => setSlots(ev.target.value)} data-testid="ed-slots-input" />
             <button className="btn sec sm" type="submit" disabled={slots === e.slots.join(', ')} data-testid="ed-slots-save">
-              {t('存')}
+              {t('保存')}
             </button>
           </form>
         </Row>
@@ -206,12 +206,12 @@ function TodaySettings() {
             className="hub"
             onSubmit={(ev) => {
               ev.preventDefault()
-              setEd({ sections: secs.split(/[,，、]+/).map((x) => x.trim()).filter(Boolean) }, t('版面改好了'))
+              setEd({ sections: secs.split(/[,，、]+/).map((x) => x.trim()).filter(Boolean) }, t('已更改版面'))
             }}
           >
             <input className="field" value={secs} placeholder={t('科技、中文博客、社交里有人说')} onChange={(ev) => setSecs(ev.target.value)} data-testid="ed-sections-input" />
             <button className="btn sec sm" type="submit" disabled={secs === e.sections.join('、')}>
-              {t('存')}
+              {t('保存')}
             </button>
           </form>
         </Row>
@@ -220,12 +220,12 @@ function TodaySettings() {
             className="hub"
             onSubmit={(ev) => {
               ev.preventDefault()
-              setEd({ prompt: prompt.trim() }, t('要求记下了'))
+              setEd({ prompt: prompt.trim() }, t('已保存要求'))
             }}
           >
             <input className="field" value={prompt} onChange={(ev) => setPrompt(ev.target.value)} data-testid="ed-prompt-input" />
             <button className="btn sec sm" type="submit" disabled={prompt.trim() === e.prompt}>
-              {t('存')}
+              {t('保存')}
             </button>
           </form>
         </Row>
@@ -238,7 +238,7 @@ function TodaySettings() {
             </button>
           )}
         </Row>
-        <Row id="less" label={t('这个源少给我')} desc={s.less.length ? t('{n} 个源：分拣时排在后面，今日一版少选', { n: s.less.length }) : t('分拣台里按 M 记下')}>
+        <Row id="less" label={t('减少此订阅源')} desc={s.less.length ? t('{n} 个订阅源：分拣时排在后面，今日一版少选', { n: s.less.length }) : t('分拣台里按 M 记下')}>
           {s.less.length > 0 && (
             <button className="btn sec sm" onClick={() => change({ less: [] }, { less: s.less }, t('都恢复了'))}>
               {t('都恢复')}
@@ -262,7 +262,7 @@ function LookPage() {
     return !k ? id : k.imported || lang === 'zh' ? k.name : (SKIN_EN[k.id] ?? k.name)
   }
   const skins: LookSkin[] = [...SKINS.map((k) => ({ id: k.id, tab: k.tab, tone: k.tone, name: name(k.id), note: lang === 'zh' ? k.note : '' })), ...themes.map((th) => ({ id: th.id, tab: th.tab, tone: th.tone, name: th.name, note: th.source, imported: true }))]
-  const active = skinOf(activeSkin({ ...state!.look, homeStyle: 'a', homeWinBg: false, winBgFile: null }, dark), all)
+  const active = skinOf(activeSkin(state!.look, dark), all)
   const now = own.followSystem ? (dark ? own.night : own.day) : own.skin
   const setLookTo = (next: Appearance, hint: string) => change({ appearance: next }, { appearance: own }, hint)
   return (
@@ -320,7 +320,7 @@ function LookPage() {
                 { id: 'aurora', name: t('极光'), bg: `url("${aurora}") center/cover` },
                 { id: 'cave', name: t('冰洞'), bg: `url("${cave}") center/cover` },
               ],
-              onChange: (winBg) => setLookTo({ ...own, winBg }, t('窗口背景换了')),
+              onChange: (winBg) => setLookTo({ ...own, winBg }, t('已更改窗口背景')),
             }}
             glass={{
               text: { label: t('面板透明度'), solid: t('不透'), clear: t('最透'), value: (n) => `${n}`, def: t('默认'), reset: t('回到默认'), on: t('浮岛书桌配背景图时，三栏透出背景'), off: t('选浮岛书桌和一张背景图时才有') },
@@ -352,17 +352,17 @@ function FetchPage() {
   return (
     <>
       <Group title={t('多久抓一次')}>
-        <Row id="refresh" label={t('每个源多久抓一轮')} desc={t('软件开着时在这台 Mac 上抓，没变的源只问一句（大多回 304）；睡醒补抓到点的')}>
+        <Row id="refresh" label={t('每个订阅源的抓取间隔')} desc={t('应用打开时在本机抓取，无更新的订阅源只发一次请求（大多返回 304）；唤醒后补抓到期的订阅源')}>
           <Sel
-            label={t('每个源多久抓一轮')}
+            label={t('每个订阅源的抓取间隔')}
             value={f.defaultIntervalMin}
             options={REFRESH_CHOICES.map((m) => [m, m < 60 ? t('{n} 分钟', { n: m }) : t('{n} 小时', { n: m / 60 })] as const)}
-            onChange={(m) => void setFetch({ defaultIntervalMin: m }, t('每个源 {n} 分钟抓一轮', { n: m }), { defaultIntervalMin: f.defaultIntervalMin })}
+            onChange={(m) => void setFetch({ defaultIntervalMin: m }, t('每个订阅源每 {n} 分钟抓取一次', { n: m }), { defaultIntervalMin: f.defaultIntervalMin })}
           />
         </Row>
       </Group>
       <Group title={t('RSSHub')}>
-        <Row id="rsshub" label={t('RSSHub 地址')} desc={t('B 站、微博、X 这类源经它抓（rsshub:// 开头的）。填你自己的，比如 NAS 上那台；公共的 rsshub.app 常回 403')}>
+        <Row id="rsshub" label={t('RSSHub 地址')} desc={t('B 站、微博、X 这类订阅源经它抓取（以 rsshub:// 开头）。填写自己部署的实例，如 NAS 上的；公共的 rsshub.app 常返回 403')}>
           <form
             className="hub"
             onSubmit={(e) => {
@@ -372,7 +372,7 @@ function FetchPage() {
           >
             <input className="field" value={hub} placeholder="http://192.168.1.10:1200" onChange={(e) => setHub(e.target.value)} data-testid="rsshub-input" />
             <button className="btn sec sm" type="submit" disabled={hub.trim() === f.rsshubBase} data-testid="rsshub-save">
-              {t('存')}
+              {t('保存')}
             </button>
           </form>
         </Row>
@@ -380,7 +380,7 @@ function FetchPage() {
       <Group title={t('导入导出')}>
         <Row id="opml" label={t('OPML')} desc={t('从 Folo、Reeder、NetNewsWire 导出的 .opml：订阅和文件夹原样进来')}>
           <span className="row-btns">
-            <button className="btn sec sm" onClick={() => void api.importOpml().then((r) => r && said.say(t('导入了 {n} 个源', { n: r.added.length })))}>
+            <button className="btn sec sm" onClick={() => void api.importOpml().then((r) => r && said.say(t('已导入 {n} 个订阅源', { n: r.added.length })))}>
               {t('导入…')}
             </button>
             <button className="btn sec sm" onClick={() => void api.exportOpml().then((p) => p && said.say(t('导出到 {file}', { file: p })))}>
@@ -404,7 +404,7 @@ function VaultPage() {
   return (
     <>
       <Group title={t('画布笔记的库')}>
-        <Row id="vault" label={v.path ? v.path.replace(/^\/Users\/[^/]+/, '~') : t('还没有库')} desc={v.from === 'notes' ? t('跟画布笔记现在用的这个库') : v.from === 'chosen' ? t('自己选的') + (v.notesVault ? t('（画布笔记现在用：{p}）', { p: v.notesVault.replace(/^\/Users\/[^/]+/, '~') }) : '') : t('没找到画布笔记的库：选一个文件夹，存进去的就是普通 Markdown')}>
+        <Row id="vault" label={v.path ? v.path.replace(/^\/Users\/[^/]+/, '~') : t('尚无库')} desc={v.from === 'notes' ? t('跟画布笔记现在用的这个库') : v.from === 'chosen' ? t('自己选的') + (v.notesVault ? t('（画布笔记现在用：{p}）', { p: v.notesVault.replace(/^\/Users\/[^/]+/, '~') }) : '') : t('未找到画布笔记的库：选择一个文件夹，保存的就是普通 Markdown')}>
           <span className="row-btns">
             <button
               className="btn sec sm"
@@ -426,23 +426,23 @@ function VaultPage() {
           </span>
         </Row>
         {v.path && (
-          <Row id="vaultGit" label={t('Git')} desc={v.git ? t('这个库是 Git 仓库：存进去一篇是一次提交，能撤回') : t('这个库不是 Git 仓库：存进去的照样能撤回（挪进库里的回收）')} info />
+          <Row id="vaultGit" label={t('Git')} desc={v.git ? t('此库是 Git 仓库：每保存一篇是一次提交，可撤销') : t('此库不是 Git 仓库：保存后仍可撤销（移到最近删除）')} info />
         )}
       </Group>
-      <Group title={t('存进画布笔记')}>
-        <Row id="saveFolder" label={t('默认放哪')} desc={t('库里的文件夹；同一个源下次先选上次存的地方')}>
+      <Group title={t('保存到画布笔记')}>
+        <Row id="saveFolder" label={t('默认放哪')} desc={t('库中的文件夹；同一订阅源下次默认选上次保存的位置')}>
           <form
             className="hub"
             onSubmit={(e) => {
               e.preventDefault()
               const f = cleanFolder(folder)
               setFolder(f)
-              change({ saveFolder: f }, { saveFolder: s.saveFolder }, t('默认存进「{f}」', { f }))
+              change({ saveFolder: f }, { saveFolder: s.saveFolder }, t('默认保存到「{f}」', { f }))
             }}
           >
             <input className="field" value={folder} placeholder={DEFAULT_FOLDER} onChange={(e) => setFolder(e.target.value)} data-testid="save-folder-input" />
             <button className="btn sec sm" type="submit" disabled={folder === s.saveFolder} data-testid="save-folder-save">
-              {t('存')}
+              {t('保存')}
             </button>
           </form>
         </Row>
@@ -496,25 +496,25 @@ function FamilySettings({ onGo }: { onGo(row: string): void }) {
       view={view}
       icons={FAMILY_ICONS}
       text={{
-        linked: t('能和画布订阅接上的'),
-        linkedNote: t('开关存在库里，两边看到的是同一个'),
-        more: t('家族里还有'),
-        moreNote: t('暂时不和画布订阅联动'),
+        linked: t('可连接的应用'),
+        linkedNote: t('设置存储在库中，两个应用共用'),
+        more: t('其他应用'),
+        moreNote: t('暂不与画布订阅连接'),
         installed: (v) => (v ? t('已装 {v}', { v }) : t('已装')),
         open: t('打开'),
         download: t('下载'),
-        waiting: t('等你装好'),
-        recheck: t('装好了，再看一下'),
-        after: t('装了以后能开'),
+        waiting: t('等待安装'),
+        recheck: t('已安装，重新检测'),
+        after: t('安装后可打开'),
         update: (name) => t('先更新{name}', { name }),
         novault: t('先选一个库'),
-        source: s?.checkedAt ? t('名单每天从 apps.us-cloud.uk 看一次有没有新软件（上次 {w}），没网时用软件里带的那份', { w: ago(s.checkedAt, Date.now(), lang) }) : t('名单每天从 apps.us-cloud.uk 看一次有没有新软件，没网时用软件里带的那份'),
-        hub: t('去总站看看'),
+        source: s?.checkedAt ? t('每天从 apps.us-cloud.uk 检查名单更新（上次检查：{w}）；离线时使用内置名单。家族应用均开源，无需注册账户。', { w: ago(s.checkedAt, Date.now(), lang) }) : t('每天从 apps.us-cloud.uk 检查名单更新；离线时使用内置名单。家族应用均开源，无需注册账户。'),
+        hub: t('访问官网'),
         opened: (name) => t('打开了{name}', { name }),
-        openFailed: (name) => t('没打开{name}：它不在原来的地方了，要用再下载一次', { name }),
-        downloadOpened: (name, url) => t('在浏览器里打开了{name}的下载页：{url}', { name, url }),
-        found: (name, version) => t('认出来了：{name} {v}已装', { name, v: version ?? '' }),
-        notYet: (name) => t('还没认出{name}：装进「应用程序」以后再点一下', { name }),
+        openFailed: (name) => t('无法打开{name}：应用已不在原位置，请重新下载', { name }),
+        downloadOpened: (name, url) => t('已在浏览器中打开{name}的下载页：{url}', { name, url }),
+        found: (name, version) => t('已检测到{name} {v}', { name, v: version ?? '' }),
+        notYet: (name) => t('未检测到{name}：安装到「应用程序」后重新检测', { name }),
       }}
       onToggle={(id, on) => setFamilyLink(id, on)}
       onOpen={async (id) => {

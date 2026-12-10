@@ -55,7 +55,7 @@ export function Toast({ toast, onDone }: { toast: ToastData | null; onDone(): vo
           {toast.act.label}
         </button>
       )}
-      {toast.undo && <UndoButton label={t('撤回')} onClick={() => (toast.undo!(), onDone())} />}
+      {toast.undo && <UndoButton label={t('撤销')} onClick={() => (toast.undo!(), onDone())} />}
     </div>
   )
 }

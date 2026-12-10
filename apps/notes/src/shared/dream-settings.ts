@@ -9,7 +9,7 @@ import type { EngineId } from './agent'
 import { JUDGE_DEFAULT, JUDGE_DEFAULTS } from './dream-judge'
 
 /** 梦游能做的事，一样一个开关 */
-export type DreamStep = 'file' | 'rename' | 'link' | 'week' | 'viz' | 'attach' | 'dup' | 'video'
+export type DreamStep = 'file' | 'rename' | 'link' | 'week' | 'viz' | 'attach' | 'dup' | 'video' | 'broken'
 
 export interface DreamSettings {
   /** 闲时自己梦游；关了只在点「现在梦游」时梦游 */
@@ -50,7 +50,7 @@ export interface DreamJudge {
   effort: string
 }
 
-export const DREAM_STEPS: DreamStep[] = ['file', 'rename', 'link', 'week', 'viz', 'attach', 'dup', 'video']
+export const DREAM_STEPS: DreamStep[] = ['file', 'rename', 'link', 'week', 'viz', 'attach', 'dup', 'video', 'broken']
 
 export const IDLE_CHOICES = [5, 10, 15, 30, 60] as const
 export const GAP_CHOICES = [6, 12, 20, 24, 48] as const
@@ -66,7 +66,7 @@ export const DEFAULT_DREAM: DreamSettings = {
   idleMinutes: 15,
   gapHours: 20,
   waitReport: true,
-  steps: { file: true, rename: true, link: true, week: true, viz: true, attach: true, dup: true, video: true },
+  steps: { file: true, rename: true, link: true, week: true, viz: true, attach: true, dup: true, video: true, broken: true },
   linkMax: 30,
   vizMax: 3,
   dupMax: 20,
@@ -161,13 +161,13 @@ export function idleDue(o: { s: DreamSettings; idleSec: number; last: { closed: 
 /** 「整理收件箱、补双链、找重复、写本周小结」：正在梦游、首页卡片上说它会做什么（只说开着的；全开时和以前一字不差） */
 export function dreamDoes(s: DreamSettings, lang: Lang = uiLang()): string {
   const out: string[] = []
-  if (filesOn(s)) out.push(s.steps.file ? tIn(lang, '整理收件箱', { ctx: '梦游做的事' }) : tIn(lang, '给收件箱的笔记改名', { ctx: '梦游做的事' }))
+  if (filesOn(s)) out.push(s.steps.file ? tIn(lang, '整理收件箱', { ctx: '梦游做的事' }) : tIn(lang, '重命名收件箱笔记', { ctx: '梦游做的事' }))
   if (s.steps.link && linkFolders(s).length) out.push(tIn(lang, '补双链', { ctx: '梦游做的事' }))
   if (s.steps.dup || s.steps.video) out.push(tIn(lang, '找重复', { ctx: '梦游做的事' }))
   if (weekOn(s)) out.push(tIn(lang, '写本周小结', { ctx: '梦游做的事' }))
   if (!out.length) {
     if (s.steps.viz) out.push(tIn(lang, '做可视化', { ctx: '梦游做的事' }))
-    if (s.steps.attach) out.push(tIn(lang, '挪老图', { ctx: '梦游做的事' }))
+    if (s.steps.attach) out.push(tIn(lang, '移动旧图片', { ctx: '梦游做的事' }))
   }
   return list(out, lang)
 }

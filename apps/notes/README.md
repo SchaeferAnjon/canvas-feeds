@@ -6,6 +6,7 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/main/themes.ts`
 - `apps/notes/src/main/updater.ts`
 - `apps/notes/src/main/web/page-clip.ts`
+- `apps/notes/src/main/zip.ts`
 - `apps/notes/src/preload/family.ts`
 - `apps/notes/src/preload/page-keys.ts`
 - `apps/notes/src/preload/plugins/state.ts`
@@ -58,7 +59,9 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/i18n/en/cite.ts`
 - `apps/notes/src/shared/i18n/en/commands.ts`
 - `apps/notes/src/shared/i18n/en/common.ts`
+- `apps/notes/src/shared/i18n/en/conflict.ts`
 - `apps/notes/src/shared/i18n/en/db-cols.ts`
+- `apps/notes/src/shared/i18n/en/decor.ts`
 - `apps/notes/src/shared/i18n/en/doc.ts`
 - `apps/notes/src/shared/i18n/en/dream-judge.ts`
 - `apps/notes/src/shared/i18n/en/editor.ts`
@@ -99,10 +102,12 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/read-anchor.ts`
 - `apps/notes/src/shared/reading.ts`
 - `apps/notes/src/shared/replies.ts`
+- `apps/notes/src/shared/right-bar.ts`
 - `apps/notes/src/shared/search.ts`
 - `apps/notes/src/shared/sel-bar.ts`
 - `apps/notes/src/shared/sidebar.ts`
 - `apps/notes/src/shared/sources.ts`
 - `apps/notes/src/shared/vault-roles.ts`
 - `apps/notes/src/shared/vscode-theme.ts`
+- `apps/notes/src/shared/web-link.ts`
 - `apps/notes/src/shared/web-pages.ts`

@@ -103,6 +103,7 @@ function fakeEngine(id: EngineId): Engine {
   return {
     id,
     label: id,
+    // ui-text-keep-start：测试用的假 AI 回的话（样本内容，不是界面字）
     async run(r: EngineRun) {
       const wait = Number(process.env.FE_AI_FAKE_MS ?? 300)
       const title = /标题：(.+)/.exec(r.prompt)?.[1] ?? /文章：《(.+?)》/.exec(r.prompt)?.[1] ?? '这篇'
@@ -135,9 +136,11 @@ function fakeEngine(id: EngineId): Engine {
       }
       return { text }
     },
+  // ui-text-keep-end
   }
 }
 
+// ui-text-keep-start：假 AI 编的样本内容
 /** 假 AI 编的一版：头条是前两篇，「科技」三篇、「社交里有人说」两篇，说过不想看的写进少看 */
 function fakeEdition(prompt: string): string {
   const ids = [...prompt.matchAll(/^\[([^\]]+)\] /gm)].map((m) => m[1]!)
@@ -151,6 +154,7 @@ function fakeEdition(prompt: string): string {
     learned: { likes: ['AI 工程', '本地优先'], avoid: avoid ? [avoid] : [] },
   })
 }
+// ui-text-keep-end
 
 export class FeedsAi {
   private engines = createEngines({
@@ -199,7 +203,7 @@ export class FeedsAi {
 
   async run(p: AiPick, system: string, prompt: string, cwd: string, signal: AbortSignal, onText: (d: string) => void): Promise<string> {
     if (!ALL_IDS.includes(p.engine) || !isCli(p.engine)) throw new Error('画布订阅第一批只接本机命令行（Claude Code、Codex、Gemini、OpenCode）')
-    if (!this.engines.ready(p.engine)) throw new Error(`这台 Mac 上没找到 ${this.label(p).split(' · ')[0]}，在 设置 › AI 换一家`)
+    if (!this.engines.ready(p.engine)) throw new Error(`本机未找到 ${this.label(p).split(' · ')[0]}，请在 设置 › AI 中更换`)
     mkdirSync(cwd, { recursive: true })
     const model = process.env.FE_AI_MODEL || p.model || (p.engine === 'claude' ? CLAUDE_DEFAULT : undefined)
     const effort = process.env.FE_AI_EFFORT || p.effort

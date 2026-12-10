@@ -81,11 +81,11 @@ export function Media({ row, feed, text, onAsk, onSave, onWeb }: { row: ArticleR
           </button>
           <button className="btn sec sm" onClick={onSave}>
             <Ic n="save" s={13} />
-            {t('存进画布笔记')}
+            {t('保存到画布笔记')}
           </button>
         </div>
       </div>
-      <p className="t3 sm vnote">{t('字幕、双语、时刻块：在画布笔记的网页里打开这个视频，用的是画布笔记看视频那一套。')}</p>
+      <p className="t3 sm vnote">{t('字幕、双语、时刻块：在画布笔记的网页中打开此视频，使用画布笔记的视频功能。')}</p>
     </div>
   )
 }

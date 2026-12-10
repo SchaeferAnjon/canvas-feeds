@@ -85,7 +85,7 @@ const send = (ch: string, ...a: unknown[]) => win && !win.isDestroyed() && win.w
 
 function winColor(): string {
   const look = effectiveLook(settings.read(), notesDir, userSkins())
-  return skinOf(activeSkin({ ...look, homeStyle: 'a', homeWinBg: false, winBgFile: null }, nativeTheme.shouldUseDarkColors), userSkins()).win
+  return skinOf(activeSkin(look, nativeTheme.shouldUseDarkColors), userSkins()).win
 }
 
 function createWindow() {
@@ -110,7 +110,7 @@ function createWindow() {
     if (pendingItem) send('fe:openItem', pendingItem)
     pendingItem = null
   })
-  // 原网页那一格（<webview>）里点的链接：开在系统浏览器里，不在软件里另开窗口
+  // 原网页那一格（<webview>）里点的链接：开在系统浏览器里，这一格留在原文（见 guardWebview）
   win.webContents.on('did-attach-webview', (_e, wc) => guardWebview(wc))
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) void shell.openExternal(url)
@@ -120,10 +120,22 @@ function createWindow() {
   else void win.loadFile(join(__dirname, '../renderer/index.html'))
 }
 
+/**
+ * 原网页那一格：网页里点的链接都交给系统浏览器，这一格一直是原文（格里没有后退，跳走了就回不去）。
+ * - 新窗口打开的（target=_blank、window.open）：<webview> 要开 allowpopups 才走到这里，不开时 Chromium 直接拦掉、什么都不发生。
+ * - 普通链接、网页自己改 location 跳到别的网址：will-navigate 拦下来。同页锚点（#xxx）不发 will-navigate，照旧在格里滚；
+ *   软件自己开原文、刷新（loadURL、reload）也不发。跳到同一页（只差 #xxx）的放过，就地重开。
+ */
 function guardWebview(wc: WebContents) {
   wc.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) void shell.openExternal(url)
     return { action: 'deny' }
+  })
+  wc.on('will-navigate', (e) => {
+    const noHash = (u: string) => u.replace(/#.*$/, '')
+    if (noHash(e.url) === noHash(wc.getURL())) return
+    e.preventDefault()
+    if (/^https?:/.test(e.url)) void shell.openExternal(e.url)
   })
 }
 
@@ -133,7 +145,7 @@ const notesUrl = (path: string) => `${BRAND.notesScheme}://open?file=${encodeURI
 /** 存进画布笔记要的库：没有就报一句人话 */
 function needVault(): string {
   const v = vaultInfo(settings.read(), notesDir)
-  if (!v.path) throw new Error('还没有画布笔记的库：在 设置 › 库 里选一个文件夹')
+  if (!v.path) throw new Error('尚无画布笔记的库：在 设置 › 库 中选择一个文件夹')
   return v.path
 }
 

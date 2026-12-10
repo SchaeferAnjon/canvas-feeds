@@ -74,7 +74,8 @@ export async function launch(o: LaunchOpts = {}): Promise<Running> {
   }
   const app = await electron.launch({
     executablePath: o.exe ?? (electronPath as unknown as string),
-    args: o.exe ? [] : [join(__dirname, '../out/main/index.js')],
+    // FE_E2E_MAIN=<别的构建的 out/main/index.js>：起另一份构建（交付时截修前、修后的并排图）
+    args: o.exe ? [] : [process.env.FE_E2E_MAIN ?? join(__dirname, '../out/main/index.js')],
     env: {
       ...process.env,
       FE_E2E: '1',

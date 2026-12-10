@@ -51,10 +51,10 @@ export function Left(p: {
         <b>{viewName(p.view)}</b>
         <span className="t3 cnt">{['later', 'starred', 'highlights'].includes(p.view) ? t('{n} 篇', { n: head }) : t('{n} 篇未读', { n: head })}</span>
         <span className="sp" />
-        <button className={'ib' + (status?.running ? ' spinning' : '')} data-tip={t('现在抓一次 · R')} aria-label={t('现在抓一次')} data-testid="refresh" onClick={p.onRefresh}>
+        <button className={'ib' + (status?.running ? ' spinning' : '')} data-tip={t('立即抓取 · R')} aria-label={t('立即抓取')} data-testid="refresh" onClick={p.onRefresh}>
           <Ic n="refresh" s={14} />
         </button>
-        <button className={'ib' + (p.unreadOnly ? ' on' : '')} data-tip={p.unreadOnly ? t('只看未读（点了看全部）') : t('看全部（点了只看未读）')} aria-label={t('只看未读')} aria-pressed={p.unreadOnly} data-testid="unread-only" onClick={() => p.onUnreadOnly(!p.unreadOnly)}>
+        <button className={'ib' + (p.unreadOnly ? ' on' : '')} data-tip={p.unreadOnly ? t('只看未读（点了看全部）') : t('显示全部（点击只显示未读）')} aria-label={t('只看未读')} aria-pressed={p.unreadOnly} data-testid="unread-only" onClick={() => p.onUnreadOnly(!p.unreadOnly)}>
           <Ic n="filter" s={14} />
         </button>
       </div>
@@ -66,10 +66,10 @@ export function Left(p: {
         </button>
         {!feeds.length && (
           <div className="empty-left">
-            <p>{t('还没有订阅。')}</p>
+            <p>{t('尚无订阅。')}</p>
             <button className="btn sec sm" onClick={p.onAdd}>
               <Ic n="add" s={13} />
-              {t('订阅一个源')}
+              {t('添加订阅源')}
             </button>
           </div>
         )}
@@ -105,7 +105,7 @@ export function Left(p: {
                         </span>
                       )}
                       {(f.broken || f.lastError) && (
-                        <span className="warn" data-tip={f.lastError ?? t('这个源抓不到')}>
+                        <span className="warn" data-tip={f.lastError ?? t('此订阅源抓取失败')}>
                           <Ic n="warning" s={12} />
                         </span>
                       )}
@@ -121,10 +121,10 @@ export function Left(p: {
           <div className="menu" style={{ left: menu.x, top: menu.y }} onMouseDown={(e) => e.stopPropagation()}>
             <button onClick={() => (setMenu(null), setRename({ id: menuFeed.id, title: menuFeed.title }))}>
               <Ic n="edit" s={14} />
-              {t('改名…')}
+              {t('重命名…')}
             </button>
             <div className="msep" />
-            <div className="mh">{t('挪到文件夹')}</div>
+            <div className="mh">{t('移到文件夹')}</div>
             {folders.map((d) => (
               <button key={d.id} className={menuFeed.folderId === d.id ? 'on' : ''} onClick={() => void act(() => api.updateFeed(menuFeed.id, { folderId: d.id }))}>
                 <Ic n="folder" s={14} />
@@ -136,9 +136,9 @@ export function Left(p: {
               {t('未分组')}
             </button>
             <div className="msep" />
-            <button onClick={() => void act(() => api.markAllRead({ feedId: menuFeed.id }), t('「{name}」都标成已读了', { name: menuFeed.title }))}>
+            <button onClick={() => void act(() => api.markAllRead({ feedId: menuFeed.id }), t('已将「{name}」全部标为已读', { name: menuFeed.title }))}>
               <Ic n="check-all" s={14} />
-              {t('整源标成已读')}
+              {t('全部标为已读')}
             </button>
             <div className="msep" />
             <div className="mh">{t('进列表的方式')}</div>
@@ -157,7 +157,7 @@ export function Left(p: {
               {t('静音（只在点开它时看）')}
             </button>
             {menuFeed.mode === 'digest' && (
-              <button data-testid="digest-now" onClick={() => void act(async () => p.say(t('合成了 {n} 条汇总', { n: (await api.makeDigest(menuFeed.id)).length })))}>
+              <button data-testid="digest-now" onClick={() => void act(async () => p.say(t('已合成 {n} 条汇总', { n: (await api.makeDigest(menuFeed.id)).length })))}>
                 <Ic n="sparkle" s={14} />
                 {t('现在汇总')}
               </button>
@@ -165,7 +165,7 @@ export function Left(p: {
             <div className="msep" />
             <button onClick={() => void act(() => api.refresh([menuFeed.id]))}>
               <Ic n="refresh" s={14} />
-              {t('只抓这个源')}
+              {t('只抓取此订阅源')}
             </button>
             <button className="danger" onClick={() => void act(() => api.unsubscribe(menuFeed.id), t('退订了「{name}」', { name: menuFeed.title }))}>
               <Ic n="trash" s={14} />
@@ -187,7 +187,7 @@ export function Left(p: {
             }}
           >
             <div className="hd">
-              <h3>{t('改名')}</h3>
+              <h3>{t('重命名')}</h3>
             </div>
             <div className="bd">
               <input className="field" autoFocus value={rename.title} onChange={(e) => setRename({ ...rename, title: e.target.value })} />
@@ -197,7 +197,7 @@ export function Left(p: {
                 {t('取消')}
               </button>
               <button type="submit" className="btn pri">
-                {t('改好了')}
+                {t('已修改')}
               </button>
             </div>
           </form>

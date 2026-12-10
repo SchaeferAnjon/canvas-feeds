@@ -99,7 +99,7 @@ export function List(p: {
   if (!p.rows.length)
     return (
       <div className="list" ref={box} data-testid="list">
-        <div className="empty">{p.view === 'later' ? t('还没有稍后读。读到一半的文章点「稍后读」（L）。') : p.view === 'starred' ? t('还没有星标。') : p.view === 'highlights' ? t('还没有划线。在文章里选中一段，点「划线」。') : t('这里没有文章')}</div>
+        <div className="empty">{p.view === 'later' ? t('尚无稍后读。点文章上的「稍后读」（L）添加。') : p.view === 'starred' ? t('尚无星标。') : p.view === 'highlights' ? t('尚无划线。在文章中选中一段，点「划线」。') : t('这里没有文章')}</div>
       </div>
     )
 

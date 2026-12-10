@@ -156,7 +156,7 @@ export function App() {
       if (!r) return
       const wrote = await api.later(r.id, !r.later)
       setRows((xs) => xs.map((x) => (x.id === r.id ? { ...x, later: !r.later } : x)))
-      say(r.later ? (wrote ? t('已从稍后读拿掉，画布今日里勾上了') : t('已从稍后读拿掉')) : wrote ? t('已加到稍后读，画布今日里也有了') : t('已加到稍后读'))
+      say(r.later ? (wrote ? t('已从稍后读移除，画布今日中已完成') : t('已从稍后读移除')) : wrote ? t('已添加到稍后读，画布今日中同步显示') : t('已添加到稍后读'))
       void reloadFeeds()
     },
     [say],
@@ -165,7 +165,7 @@ export function App() {
   const refresh = useCallback(async () => {
     try {
       const r = await api.refresh()
-      say(t('抓完了：新文章 {n} 篇，{same} 个源没变，{bad} 个没抓到', { n: r.newArticles, same: r.notModified, bad: r.failed }))
+      say(t('抓取完成：新文章 {n} 篇，{same} 个订阅源无更新，{bad} 个抓取失败', { n: r.newArticles, same: r.notModified, bad: r.failed }))
     } catch (e) {
       say(errText(e))
     }
@@ -238,12 +238,12 @@ export function App() {
   })
 
   const saved = (res: { path: string; commit: string | null }) => {
-    say(t('已存进画布笔记「{path}」', { path: res.path }), {
+    say(t('已保存到画布笔记「{path}」', { path: res.path }), {
       ms: 6000,
       act: { label: t('在画布笔记打开'), run: () => void api.openInNotes(res.path) },
       undo: () =>
         void api.undoSave(res.path, res.commit).then(
-          () => (say(t('撤回了')), void loadList()),
+          () => (say(t('已撤销')), void loadList()),
           (e) => say(errText(e)),
         ),
     })
@@ -363,7 +363,7 @@ export function App() {
     <div className={`win ${fa ? 'fa' : 'fb'}${s.left ? '' : ' no-left'}${rightOn ? ' rs' : ''}`} data-part="画布订阅窗口" data-dark={dark ? '1' : '0'}>
       <div className="tb">
         <span className="lights" />
-        <button className="ib" data-tip={t('收起左栏 ⌘\\')} aria-label={t('收起左栏')} onClick={() => void saveSettings({ left: !s.left })}>
+        <button className="ib" data-tip={t('隐藏左栏 ⌘\\')} aria-label={t('隐藏左栏')} onClick={() => void saveSettings({ left: !s.left })}>
           <Ic n={s.left ? 'layout-sidebar-left' : 'layout-sidebar-left-off'} />
         </button>
         <button className="ib" data-tip={t('后退 ⌘[')} aria-label={t('后退')} data-testid="back" onClick={() => go('back')}>
@@ -379,7 +379,7 @@ export function App() {
           <kbd>⌘K</kbd>
         </button>
         <span className="sp" />
-        <button className="ib" data-tip={t('收起右栏 ⌥⌘\\')} aria-label={t('收起右栏')} onClick={() => setRight(!rightOn)}>
+        <button className="ib" data-tip={t('隐藏右栏 ⌥⌘\\')} aria-label={t('隐藏右栏')} onClick={() => setRight(!rightOn)}>
           <Ic n={rightOn ? 'layout-sidebar-right' : 'layout-sidebar-right-off'} />
         </button>
       </div>
@@ -426,7 +426,7 @@ export function App() {
             </span>
           ))}
           <span className="sp" />
-          <button className="ab" data-tip={t('订阅新的源')} aria-label={t('订阅新的源')} data-testid="add-feed" onClick={() => setDlg('add')}>
+          <button className="ab" data-tip={t('订阅新的订阅源')} aria-label={t('订阅新的订阅源')} data-testid="add-feed" onClick={() => setDlg('add')}>
             <Ic n="add" s={fa ? 24 : 20} />
           </button>
           <button className="ab" data-tip={t('设置 ⌘,')} aria-label={t('设置')} data-testid="open-settings" onClick={() => setSettingsPage('general')}>
@@ -494,7 +494,7 @@ export function App() {
               <span className="nm">{title}</span>
             </div>
             <div className="acts">
-              <button className="act" data-testid="act-sort" data-tip={t('一张一张分拣（E 看过了 · L 稍后读 · 空格 现在读 · S 存进笔记 · M 少给我）· ⌘E')} disabled={!rows.some((r) => !r.read)} onClick={() => startSort()}>
+              <button className="act" data-testid="act-sort" data-tip={t('逐张分拣（E 已读 · L 稍后读 · 空格 立即阅读 · S 保存到笔记 · M 减少此订阅源）· ⌘E')} disabled={!rows.some((r) => !r.read)} onClick={() => startSort()}>
                 <Ic n="inbox" s={14} />
                 <span>{t('分拣')}</span>
               </button>
@@ -513,9 +513,9 @@ export function App() {
                     <Ic n="globe" s={14} />
                     <span>{t('原网页')}</span>
                   </button>
-                  <button className="act strong" data-testid="act-save" data-tip={t('存进画布笔记 · ⌘S')} onClick={() => setDlg('save')}>
+                  <button className="act strong" data-testid="act-save" data-tip={t('保存到画布笔记 · ⌘S')} onClick={() => setDlg('save')}>
                     <Ic n="save" s={14} />
-                    <span>{t('存进画布笔记')}</span>
+                    <span>{t('保存到画布笔记')}</span>
                   </button>
                 </>
               )}
@@ -570,7 +570,7 @@ export function App() {
                 {pick ? (feedOf.get(pick.row.feedId)?.title ?? t('这一篇')) : t('这一篇')}
               </div>
               <span className="acts">
-                <button className="ib" aria-label={t('收起右栏')} data-tip={t('收起右栏 ⌥⌘\\')} onClick={() => setRight(false)}>
+                <button className="ib" aria-label={t('隐藏右栏')} data-tip={t('隐藏右栏 ⌥⌘\\')} onClick={() => setRight(false)}>
                   <Ic n="close" s={14} />
                 </button>
               </span>
@@ -608,12 +608,12 @@ export function App() {
       <div className="status" data-part="底栏：抓取和画布笔记">
         <span className="si" data-testid="status-fetch">
           <Ic n={status?.running ? 'loading' : 'sync'} s={13} />
-          {status?.running ? t('正在抓 {n} 个源…', { n: status.feeds }) : t('{n} 个源 · 本机抓取 · {when}', { n: status?.feeds ?? feeds.length, when: status?.lastRunAt ? ago(status.lastRunAt, now, state!.lang) : t('还没抓过') })}
+          {status?.running ? t('正在抓取 {n} 个订阅源…', { n: status.feeds }) : t('{n} 个订阅源 · 本机抓取 · {when}', { n: status?.feeds ?? feeds.length, when: status?.lastRunAt ? ago(status.lastRunAt, now, state!.lang) : t('尚未抓取') })}
         </span>
         {!!status?.brokenFeeds && (
           <span className="si warn">
             <Ic n="warning" s={13} />
-            {t('{n} 个源抓不到', { n: status.brokenFeeds })}
+            {t('{n} 个订阅源抓取失败', { n: status.brokenFeeds })}
           </span>
         )}
         {status?.nextRunAt && !status.running && (
@@ -641,12 +641,12 @@ export function App() {
               ? t('同步没成')
               : syncSt.syncing
                 ? t('正在同步…')
-                : t('已读和划线同步 · {n} 台设备 · {when}', { n: Math.max(1, syncSt.devices.length), when: syncSt.lastAt ? ago(syncSt.lastAt, now, state!.lang) : t('还没同步过') })}
+                : t('已读和划线同步 · {n} 台设备 · {when}', { n: Math.max(1, syncSt.devices.length), when: syncSt.lastAt ? ago(syncSt.lastAt, now, state!.lang) : t('尚未同步') })}
           </button>
         )}
         <button className="si" data-testid="status-vault" onClick={() => setSettingsPage('vault')}>
           <span className={'dot' + (vault.path ? '' : ' off')} />
-          {vault.path ? t('画布笔记 · {name}', { name: vault.path.split('/').pop() ?? '' }) : t('还没连上画布笔记的库')}
+          {vault.path ? t('画布笔记 · {name}', { name: vault.path.split('/').pop() ?? '' }) : t('未连接画布笔记的库')}
         </button>
         {fa && (
           <button className={'si ai-entry' + (rightOn && rtab === 'ai' ? ' on' : '')} data-tip={t('问 AI · ⌘J')} aria-label={t('问 AI')} data-testid="ai-btn" onClick={() => openRight('ai', true)}>
@@ -733,9 +733,9 @@ function UpdateBar({ onSettings }: { onSettings: () => void }) {
   if (!kind || !st) return null
   if (kind === 'failed')
     return (
-      <button className="si upd" data-testid="update-bar" data-tip={t('新版本没装上，点开设置看原因')} onClick={onSettings}>
+      <button className="si upd" data-testid="update-bar" data-tip={t('新版本安装失败，在设置中查看原因')} onClick={onSettings}>
         <i className="udot err" />
-        {t('更新没装上')}
+        {t('更新安装失败')}
       </button>
     )
   return (
@@ -743,7 +743,7 @@ function UpdateBar({ onSettings }: { onSettings: () => void }) {
       className="si upd"
       data-testid="update-bar"
       disabled={busy}
-      data-tip={t('新版本 {v} 已下好。点一下重启装上；不点也行，下次退出时自动装上。', { v: st.version })}
+      data-tip={t('新版本 {v} 已下载。点击重启以安装；也可在下次退出时自动安装。', { v: st.version })}
       onClick={() => {
         setBusy(true)
         void api.installUpdate().finally(() => setBusy(false))

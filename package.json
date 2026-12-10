@@ -1,6 +1,6 @@
 {
   "name": "canvas-feeds",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Canvas Feeds（画布订阅）：本机抓取的 RSS 阅读器，三栏阅读、AI 摘要和问答，一键存进 Canvas Notes 的库。macOS。",

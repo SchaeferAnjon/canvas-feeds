@@ -36,7 +36,7 @@ test('今日一版：首页、现在编一版、头条和版面、点一条看�
     const make = page.getByTestId('ed-make')
     if (await make.isVisible()) {
       await make.click()
-      await expect(page.getByTestId('ed-empty')).toContainText('还没有文章可编')
+      await expect(page.getByTestId('ed-empty')).toContainText('尚无可编排的文章')
     }
     // 订两个源（订完回到列表看这个源），再回首页编
     await subscribeBlog(page, `${srv.url}/feed.xml`)
@@ -53,7 +53,7 @@ test('今日一版：首页、现在编一版、头条和版面、点一条看�
     await expect(sec.locator('h3')).toContainText('科技')
     await expect(sec.getByTestId('ed-item')).toHaveCount(2)
     await expect(sec.getByTestId('ed-item').first().locator('.why')).toHaveText('讲清楚了具体的数字')
-    await expect(page.locator('.mast .sub')).toContainText('从 2 个源、4 篇里编出 4 条')
+    await expect(page.locator('.mast .sub')).toContainText('从 2 个订阅源、4 篇中选出 4 条')
     await expect(page.locator('.mast .sub')).toContainText('Claude Code 编')
     // 左栏：今天这一版「新 · 4 条」、版面、它按什么编
     await expect(page.getByTestId('ed-left-slot').filter({ hasText: '新 · 4 条' })).toHaveCount(1)
@@ -69,7 +69,7 @@ test('今日一版：首页、现在编一版、头条和版面、点一条看�
     await expect(pick.locator('.ptt')).toHaveText(title)
     await expect(page.getByTestId('ed-left-slot').filter({ hasText: '已读 1 / 4' })).toHaveCount(1)
     await pick.getByRole('button', { name: '稍后读' }).click()
-    await expect(page.locator('.toast')).toContainText('已加到稍后读')
+    await expect(page.locator('.toast')).toContainText('已添加到稍后读')
 
     // 不想看这类：划掉，进口味；再编一版，左栏写「少看：…」
     const second = sec.getByTestId('ed-item').nth(1)
@@ -121,7 +121,7 @@ test('分拣台：⌘E 进来一张一张分，E / L / S / M 各去各的地方�
     await next('l', 'sort-left-later')
     expect(r.read('收件箱/稍后读.md')).toContain(`canvas-feeds://item/${ids[1]}`)
     await next('s', 'sort-left-saved')
-    await expect(page.locator('.toast')).toContainText('已存进画布笔记「剪藏/')
+    await expect(page.locator('.toast')).toContainText('已保存到画布笔记「剪藏/')
     await expect(desk.locator('.prog')).toContainText('已分 3 / 4')
     // M：这个源少给我（记进设置），这一轮分完了
     await page.keyboard.press('m')

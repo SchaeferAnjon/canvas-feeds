@@ -75,7 +75,7 @@ export interface MakeDeps {
 /** 编一版（slot 不给是现在该看的那一版）；AI 回的读不出时报错 */
 export async function makeEdition(d: MakeDeps, slot = currentSlot(d.prefs, d.now)): Promise<Edition> {
   const rows = await candidatesFor(d.core, editionSince(d.prefs, slot, d.now), d.skip)
-  if (!rows.length) throw new Error('还没有文章可编：先订几个源、抓一次')
+  if (!rows.length) throw new Error('尚无可编排的文章：请先订阅并抓取订阅源')
   const feeds = new Map((await d.core.listFeeds()).map((f) => [f.id, f]))
   const cands: Candidate[] = rows.map((r) => ({ id: r.id, feed: feeds.get(r.feedId)?.title ?? '', title: r.title || r.summary.slice(0, 40), summary: r.summary }))
   const liked = (await d.core.listArticles({ view: 'starred', limit: 12 })).rows.map((r) => `${r.title} · ${feeds.get(r.feedId)?.title ?? ''}`)

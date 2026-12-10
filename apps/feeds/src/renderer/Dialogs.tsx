@@ -74,7 +74,7 @@ export function AddFeedDialog(p: { onClose(): void; say(m: string): void; onAdde
       const r = await api.importOpml()
       if (!r) return
       await reloadFeeds()
-      p.say(t('导入了 {n} 个源，{old} 个本来就订了，{bad} 个读不出来', { n: r.added.length, old: r.existing.length, bad: r.failed.length }))
+      p.say(t('已导入 {n} 个订阅源，{old} 个已订阅，{bad} 个无法读取', { n: r.added.length, old: r.existing.length, bad: r.failed.length }))
       p.onClose()
     } catch (e) {
       p.say(errText(e))
@@ -112,10 +112,10 @@ export function AddFeedDialog(p: { onClose(): void; say(m: string): void; onAdde
       >
         <input className="field" autoFocus value={q} placeholder={t('网址、RSS 地址，或 rsshub://bilibili/user/video/…')} onChange={(e) => setQ(e.target.value)} data-testid="add-input" />
         <button type="submit" className="btn pri" disabled={busy || !q.trim()} data-testid="add-find">
-          {busy && !found ? t('正在找…') : t('找源')}
+          {busy && !found ? t('正在查找…') : t('查找订阅源')}
         </button>
       </form>
-      <div className="lab">{t('粘一个网页、源地址或 RSSHub 路由；OPML 文件在下面导入。没有数量上限。')}</div>
+      <div className="lab">{t('粘贴网页、订阅源地址或 RSSHub 路由；OPML 文件在下方导入。数量不限。')}</div>
       {found?.error && !found.candidates.length && <div className="err">{found.error}</div>}
       {found?.candidates.map((c) => (
         <div className="found" key={c.url} data-testid="candidate">
@@ -141,7 +141,7 @@ export function AddFeedDialog(p: { onClose(): void; say(m: string): void; onAdde
           )}
         </div>
       ))}
-      <div className="lab">{t('放进哪个文件夹')}</div>
+      <div className="lab">{t('添加到文件夹')}</div>
       <div className="seg">
         {folders.map((d) => (
           <button key={d.id} className={folder === d.id && newFolder === null ? 'on' : ''} onClick={() => (setFolder(d.id), setNewFolder(null))}>
@@ -190,7 +190,7 @@ export function SearchPop(p: { onClose(): void; onPick(row: ArticleRow): void })
           <input
             autoFocus
             value={q}
-            placeholder={t('搜这台 Mac 上抓到的文章')}
+            placeholder={t('搜索本机抓取的文章')}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
               if (e.nativeEvent.isComposing) return
@@ -276,7 +276,7 @@ export function SaveDialog(p: { row: ArticleRow; feed: Feed | undefined; onClose
   })
   return (
     <Dlg
-      title={t('存进画布笔记')}
+      title={t('保存到画布笔记')}
       icon="save"
       sub={vault.path ? t('库：{name}', { name: vault.path.split('/').pop() ?? '' }) : undefined}
       testId="save-dialog"
@@ -284,26 +284,26 @@ export function SaveDialog(p: { row: ArticleRow; feed: Feed | undefined; onClose
       onClose={p.onClose}
       foot={
         <>
-          <span className="t3 sm note">{vault.git ? t('写成画布笔记的剪藏格式，一次 Git 提交，能撤回') : t('写成画布笔记的剪藏格式（这个库不是 Git 仓库，撤回时挪进库里的回收）')}</span>
+          <span className="t3 sm note">{vault.git ? t('写成画布笔记的剪藏格式，一次 Git 提交，可撤销') : t('写成画布笔记的剪藏格式（此库不是 Git 仓库，撤销时移到最近删除）')}</span>
           <button className="btn sec" onClick={p.onClose}>
             {t('取消')}
           </button>
           <button className="btn pri" disabled={busy || !vault.path || !!err} onClick={() => void save()} data-testid="save-ok">
-            {busy ? t('正在存…') : t('存进去 ⌘S')}
+            {busy ? t('正在保存…') : t('保存 ⌘S')}
           </button>
         </>
       }
     >
       {!vault.path ? (
         <div className="err">
-          {t('还没有画布笔记的库。')}
+          {t('尚无画布笔记的库。')}
           <button className="lnk" onClick={() => (p.onClose(), window.dispatchEvent(new CustomEvent('fe:open-settings', { detail: 'vault' })))}>
-            {t('去 设置 › 库 选一个')}
+            {t('在 设置 › 库 中选择')}
           </button>
         </div>
       ) : (
         <>
-          <div className="lab">{t('放哪（按你上次存这个源的地方先选好）')}</div>
+          <div className="lab">{t('位置（默认同上次）')}</div>
           <div className="seg" data-testid="save-folders">
             {opts.map((d) => (
               <button key={d} className={other === null && choice.folder === d ? 'on' : ''} onClick={() => (setOther(null), setChoice({ ...choice, folder: d }))}>
@@ -321,7 +321,7 @@ export function SaveDialog(p: { row: ArticleRow; feed: Feed | undefined; onClose
             )}
           </div>
           <Check on={choice.full} label={t('带全文和图片（图片下到这篇的附件文件夹）')} onChange={(v) => setChoice({ ...choice, full: v })} testId="ck-full" />
-          <Check on={choice.summary && hasSummary} label={hasSummary ? t('带 AI 摘要（写成 AI 总结块）') : t('带 AI 摘要（这篇还没生成）')} onChange={(v) => hasSummary && setChoice({ ...choice, summary: v })} testId="ck-summary" />
+          <Check on={choice.summary && hasSummary} label={hasSummary ? t('带 AI 摘要（写成 AI 总结块）') : t('带 AI 摘要（此文章尚未生成）')} onChange={(v) => hasSummary && setChoice({ ...choice, summary: v })} testId="ck-summary" />
           <Check on={choice.highlights} label={t('带我的划线和想法（{n} 处）', { n: p.row.highlightCount })} onChange={(v) => setChoice({ ...choice, highlights: v })} testId="ck-hls" />
           <div className="lab">{preview ? t('会写成这样：{path}', { path: preview.path }) : t('会写成这样')}</div>
           {err ? <div className="err">{err}</div> : <pre className="md" data-testid="save-preview">{preview?.markdown ?? '…'}</pre>}

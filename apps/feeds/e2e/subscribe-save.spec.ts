@@ -26,7 +26,7 @@ test('订阅 → 读 → 划线 → 摘要 → 存进画布笔记（剪藏格式
   const r = await launch({ fake: false })
   const { page, vault } = r
   try {
-    await expect(page.locator('.empty-left')).toContainText('还没有订阅')
+    await expect(page.locator('.empty-left')).toContainText('尚无订阅')
     await page.getByTestId('add-feed').click()
     await page.getByTestId('add-input').fill(`${srv.url}/blog`)
     await page.getByTestId('add-find').click()
@@ -91,7 +91,7 @@ test('订阅 → 读 → 划线 → 摘要 → 存进画布笔记（剪藏格式
     await snap(page, '3-存进画布笔记')
     await expect(dlg).toContainText('剪藏/提示词缓存省下的钱.md')
     await page.getByTestId('save-ok').click()
-    await expect(page.locator('.toast')).toContainText('已存进画布笔记「剪藏/提示词缓存省下的钱.md」')
+    await expect(page.locator('.toast')).toContainText('已保存到画布笔记「剪藏/提示词缓存省下的钱.md」')
     await snap(page, '4-存好了')
 
     const note = r.read('剪藏/提示词缓存省下的钱.md')
@@ -111,8 +111,8 @@ test('订阅 → 读 → 划线 → 摘要 → 存进画布笔记（剪藏格式
     expect(commits(vault)[0]).toMatch(/提示词缓存省下的钱/)
 
     // 撤回：反向提交一次，那篇没了
-    await page.locator('.toast').getByRole('button', { name: '撤回' }).click()
-    await expect(page.locator('.toast')).toContainText('撤回了')
+    await page.locator('.toast').getByRole('button', { name: '撤销' }).click()
+    await expect(page.locator('.toast')).toContainText('已撤销')
     expect(existsSync(join(vault, '剪藏/提示词缓存省下的钱.md'))).toBe(false)
     expect(commits(vault)[0]).toMatch(/^撤回/)
 
@@ -143,7 +143,7 @@ test('从 OPML 导入；RSSHub 地址存在核心里，关掉重开还在', asyn
     }, opml)
     await page.getByTestId('add-feed').click()
     await page.getByTestId('import-opml').click()
-    await expect(page.locator('.toast')).toContainText('导入了 2 个源', { timeout: 15_000 })
+    await expect(page.locator('.toast')).toContainText('已导入 2 个订阅源', { timeout: 15_000 })
     await expect(page.locator('.row.feed')).toHaveCount(2)
     await expect(page.locator('.grp', { hasText: '科技' })).toBeVisible()
     // 抓一次：文章进来（只给摘要的那篇能抓全文）

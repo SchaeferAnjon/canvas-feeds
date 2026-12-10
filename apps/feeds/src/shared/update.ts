@@ -22,14 +22,14 @@ export interface UpdateError {
 
 /** electron-updater / Squirrel 的原文报错换成看得懂的话；认不出的给原文第一行（最多 80 字） */
 export function updateError(msg: string, version: string, lang: Lang): UpdateError {
-  if (/code signature|code requirement|did not pass validation|designated requirement/i.test(msg)) return { text: tr(lang, '新版本的签名和装着的这一版对不上，没有装；去 GitHub 发布页重新下载安装一次就好'), blocking: true }
-  if (/read-only|EROFS/i.test(msg)) return { text: tr(lang, '画布订阅在只读的位置（比如直接从安装盘里打开），装不上新版本；挪到「应用程序」再打开'), blocking: true }
+  if (/code signature|code requirement|did not pass validation|designated requirement/i.test(msg)) return { text: tr(lang, '新版本的签名与当前版本不一致，未安装；请从 GitHub 发布页重新下载安装'), blocking: true }
+  if (/read-only|EROFS/i.test(msg)) return { text: tr(lang, '画布订阅位于只读位置（如直接从安装盘打开），无法安装新版本；请移到「应用程序」后再打开'), blocking: true }
   const dl = /Cannot download "[^"]*", status (\d+)/.exec(msg)
-  if (dl) return { text: tr(lang, '新版本 {v} 的安装包下载不到（{code}），过一会儿再试', { v: version, code: dl[1]! }), blocking: true }
-  if (/Cannot find channel/i.test(msg)) return { text: tr(lang, 'GitHub 上还没有能自动更新的新版本'), blocking: false, soft: true }
-  if (/403/.test(msg) && /rate limit/i.test(msg)) return { text: tr(lang, 'GitHub 暂时不让查（查得太频繁），一小时后会自动再查'), blocking: false }
-  if (/net::|ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed|getaddrinfo|socket hang up/i.test(msg)) return { text: tr(lang, '连不上 GitHub，检查一下网络；过一会儿会自动再查'), blocking: false }
-  if (/ENOSPC/.test(msg)) return { text: tr(lang, '磁盘空间不够，新版本没下完；腾出一些空间再查'), blocking: false }
+  if (dl) return { text: tr(lang, '无法下载新版本 {v} 的安装包（{code}），请稍后重试', { v: version, code: dl[1]! }), blocking: true }
+  if (/Cannot find channel/i.test(msg)) return { text: tr(lang, 'GitHub 上尚无可自动更新的新版本'), blocking: false, soft: true }
+  if (/403/.test(msg) && /rate limit/i.test(msg)) return { text: tr(lang, 'GitHub 暂时限制检查（检查过于频繁），一小时后自动重试'), blocking: false }
+  if (/net::|ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|fetch failed|getaddrinfo|socket hang up/i.test(msg)) return { text: tr(lang, '无法连接 GitHub，请检查网络；稍后自动重试'), blocking: false }
+  if (/ENOSPC/.test(msg)) return { text: tr(lang, '磁盘空间不足，新版本未下载完成；请释放空间后重试'), blocking: false }
   const first = msg.split('\n')[0]!.trim()
   return { text: first.length > 80 ? first.slice(0, 80) + '…' : first, blocking: false }
 }
@@ -53,20 +53,20 @@ export function updateLine(s: UpdateState, autoOn: boolean, lang: Lang, now = Da
     case 'off':
       return tr(lang, '开发版，不自动更新')
     case 'checking':
-      return tr(lang, '正在查 GitHub 上有没有新版本…')
+      return tr(lang, '正在 GitHub 上检查新版本…')
     case 'downloading':
       return tr(lang, '正在下载新版本 {v} · {p}%', { v: s.version, p: s.percent })
     case 'ready':
-      return tr(lang, '新版本 {v} 已下好', { v: s.version })
+      return tr(lang, '新版本 {v} 已下载', { v: s.version })
     case 'latest':
-      return tr(lang, '已是最新 · {when} 查过', { when: checkedLabel(s.checkedAt, lang, now) })
+      return tr(lang, '已是最新 · 上次检查 {when}', { when: checkedLabel(s.checkedAt, lang, now) })
     case 'error': {
       const e = updateError(s.error, s.version, lang)
-      return e.blocking ? tr(lang, '没装上：{e}', { e: e.text }) : tr(lang, '没查成：{e}', { e: e.text })
+      return e.blocking ? tr(lang, '安装失败：{e}', { e: e.text }) : tr(lang, '检查失败：{e}', { e: e.text })
     }
     default:
-      if (!autoOn) return tr(lang, '自动检查已关')
-      return s.checkedAt ? tr(lang, '上次{when} 查过，是最新的', { when: checkedLabel(s.checkedAt, lang, now) }) : tr(lang, '还没查过；打开 30 秒后会自动查一次')
+      if (!autoOn) return tr(lang, '自动检查已关闭')
+      return s.checkedAt ? tr(lang, '上次检查：{when}，已是最新', { when: checkedLabel(s.checkedAt, lang, now) }) : tr(lang, '尚未检查；打开 30 秒后自动检查一次')
   }
 }
 

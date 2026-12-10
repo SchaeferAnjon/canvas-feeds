@@ -173,7 +173,7 @@ export function embedOf(url: string | undefined, start = 0): string | null {
 /** 这个站叫什么（「在 B站 打开」）：认得的几家写名字，别的写域名 */
 export function siteName(url: string | undefined): string {
   const h = hostOf(url)
-  if (/(^|\.)bilibili\.com$/.test(h)) return 'B站'
+  if (/(^|\.)bilibili\.com$/.test(h)) return 'B 站'
   if (/(^|\.)youtube\.com$|^youtu\.be$/.test(h)) return 'YouTube'
   return h
 }

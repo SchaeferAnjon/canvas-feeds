@@ -148,7 +148,7 @@ export function TodayPage({ td, feeds, picked, onPick, onLater, onSettings }: { 
             <span>
               {dateText} · {slotName(td.slot, lang)}
             </span>
-            {e && <span>{t('从 {s} 个源、{a} 篇里编出 {n} 条', { s: e.sources, a: e.articles, n: idsOf(e).length })}</span>}
+            {e && <span>{t('从 {s} 个订阅源、{a} 篇中选出 {n} 条', { s: e.sources, a: e.articles, n: idsOf(e).length })}</span>}
             {e && (
               <span className="by">
                 <AiIc s={12} />
@@ -167,10 +167,10 @@ export function TodayPage({ td, feeds, picked, onPick, onLater, onSettings }: { 
         {!e ? (
           <div className="ed-empty" data-testid="ed-empty">
             {td.slot > now ? (
-              <p>{t('{slot} 出这一版：到点软件开着就自己编', { slot: td.slot })}</p>
+              <p>{t('{slot} 出这一版：到时应用打开即自动生成', { slot: td.slot })}</p>
             ) : (
               <>
-                <p>{t('这一版还没编。AI 读一遍上一版以后进来的标题，挑出头条和几个版面，每条写一句为什么选它。')}</p>
+                <p>{t('这一版尚未生成。AI 读取上一版之后的新标题，选出头条和几个版面，每条附一句入选理由。')}</p>
                 {td.error && <p className="warn">{t('没编出来：{why}', { why: td.error })}</p>}
                 <button className="btn pri" disabled={td.busy} onClick={() => void td.make()} data-testid="ed-make">
                   <AiIc s={14} />
@@ -186,7 +186,7 @@ export function TodayPage({ td, feeds, picked, onPick, onLater, onSettings }: { 
           <>
             {lead && (
               <>
-                <div className="kick">{leadFeeds >= 2 ? t('头条 · {n} 个源都在说', { n: leadFeeds }) : t('头条 · {n} 篇都在说', { n: lead.ids.length })}</div>
+                <div className="kick">{leadFeeds >= 2 ? t('头条 · {n} 个订阅源报道', { n: leadFeeds }) : t('头条 · {n} 篇都在说', { n: lead.ids.length })}</div>
                 <div className={'lead' + (leadImg ? '' : ' noimg')} data-testid="ed-lead">
                   <div>
                     <h2 onClick={() => onPick(lead.ids[0]!)}>{lead.title}</h2>
@@ -258,7 +258,7 @@ export function TodayLeft({ td }: { td: TodayState; onSettings?(): void }) {
               <span className="nm">
                 {slotName(slot, lang)} {slot}
               </span>
-              <span className="t3 sm">{rd ? (rd.read ? t('已读 {r} / {n}', { r: rd.read, n: rd.total }) : t('新 · {n} 条', { n: rd.total })) : slot > now ? t('{slot} 出', { slot }) : t('还没编')}</span>
+              <span className="t3 sm">{rd ? (rd.read ? t('已读 {r} / {n}', { r: rd.read, n: rd.total }) : t('新 · {n} 条', { n: rd.total })) : slot > now ? t('{slot} 出', { slot }) : t('尚未生成')}</span>
             </button>
           )
         })}
@@ -281,7 +281,7 @@ export function TodayLeft({ td }: { td: TodayState; onSettings?(): void }) {
         )}
         <div className="mh2">{t('它按什么编')}</div>
         <div className="taste" data-testid="ed-taste">
-          <p className="t3">{t('你点开、读完、存进笔记的算「想看」；点了「不想看」的算反例。最近学到：')}</p>
+          <p className="t3">{t('打开、读完、保存到笔记的算「想看」；点了「不想看」的算反例。最近学到：')}</p>
           <div className="chips">
             {learned?.likes.map((w) => (
               <span key={w} className="pill acc">
@@ -333,7 +333,7 @@ export function PickTab({ row, why, feed, onSave, onLater, onRead, onAsk }: { ro
       <div className="pacts">
         <button className="btn pri sm" onClick={onSave}>
           <Ic n="save" s={13} />
-          {t('存进画布笔记')}
+          {t('保存到画布笔记')}
         </button>
         <button className={'btn sec sm' + (row.later ? ' on' : '')} onClick={onLater}>
           <Ic n="bookmark" s={13} />

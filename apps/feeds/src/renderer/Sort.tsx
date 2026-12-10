@@ -49,7 +49,7 @@ export function SortLeft({ left, counts, order, onOrder, hasEdition }: { left: n
   const orders: [SortOrder, string][] = [
     ['ai', t('AI 觉得你最想看的在前')],
     ['time', t('按时间')],
-    ['feed', t('一个源一个源')],
+    ['feed', t('按订阅源')],
   ]
   return (
     <aside className="left" data-part="左栏：分拣台">
@@ -60,7 +60,7 @@ export function SortLeft({ left, counts, order, onOrder, hasEdition }: { left: n
         <div className="mh2">{t('这一轮')}</div>
         <div className="row stat" data-testid="sort-left-left">
           <Ic n="inbox" s={16} />
-          <span className="nm">{t('还没分')}</span>
+          <span className="nm">{t('未分拣')}</span>
           <span className="c">{left}</span>
         </div>
         <div className="row stat" data-testid="sort-left-later">
@@ -70,12 +70,12 @@ export function SortLeft({ left, counts, order, onOrder, hasEdition }: { left: n
         </div>
         <div className="row stat" data-testid="sort-left-saved">
           <Ic n="save" s={16} />
-          <span className="nm">{t('存进笔记')}</span>
+          <span className="nm">{t('保存到笔记')}</span>
           <span className="c">{counts.saved}</span>
         </div>
         <div className="row stat" data-testid="sort-left-seen">
           <Ic n="check-all" s={16} />
-          <span className="nm">{t('看过了')}</span>
+          <span className="nm">{t('已读')}</span>
           <span className="c">{counts.seen}</span>
         </div>
         <div className="mh2">{t('先分哪些')}</div>
@@ -85,8 +85,8 @@ export function SortLeft({ left, counts, order, onOrder, hasEdition }: { left: n
             <span className="nm">{name}</span>
           </button>
         ))}
-        {order === 'ai' && !hasEdition && <p className="t3 sm sort-note">{t('今天的今日一版还没编，先按时间排')}</p>}
-        <p className="t3 sm sort-note">{t('借邮件「清空收件箱」的做法：每张只决定一次去哪，决定完就不在眼前。稍后读的出现在画布今日，存进笔记的进画布笔记。')}</p>
+        {order === 'ai' && !hasEdition && <p className="t3 sm sort-note">{t('今天的今日一版尚未生成，按时间排列')}</p>}
+        <p className="t3 sm sort-note">{t('借鉴邮件「清空收件箱」的做法：每张只决定一次去处，决定后即移出。稍后读的显示在画布今日，保存到笔记的进入画布笔记。')}</p>
       </div>
     </aside>
   )
@@ -127,7 +127,7 @@ export function SortDesk(p: {
       else if (where === 'saved') {
         const r = await api.save(card.id, { folder: folderFor(s, card.feedId, f?.kind), full: f?.kind !== 'video' && f?.kind !== 'picture', summary: true, highlights: true })
         await api.markRead([card.id], true)
-        p.say(t('已存进画布笔记「{path}」', { path: r.path }), { undo: () => void api.undoSave(r.path, r.commit).then(() => p.say(t('撤回了'))) })
+        p.say(t('已保存到画布笔记「{path}」', { path: r.path }), { undo: () => void api.undoSave(r.path, r.commit).then(() => p.say(t('已撤销'))) })
       } else if (where === 'less') {
         await api.markRead([card.id], true)
         await api.less(card.feedId, true)
@@ -166,11 +166,11 @@ export function SortDesk(p: {
   const done = p.total - p.cards.length
   const f = card ? p.feeds.get(card.feedId) : undefined
   const keys: [SortWhere | 'read', string, string][] = [
-    ['seen', 'E', t('看过了')],
+    ['seen', 'E', t('已读')],
     ['later', 'L', t('稍后读')],
     ['read', t('空格'), t('现在读')],
-    ['saved', 'S', t('存进笔记')],
-    ['less', 'M', t('这个源少给我')],
+    ['saved', 'S', t('保存到笔记')],
+    ['less', 'M', t('减少此订阅源')],
   ]
   const shown = useMemo(() => (card ? card : null), [card])
   return (
@@ -206,7 +206,7 @@ export function SortDesk(p: {
           ) : (
             shown.summary && (
               <div className="sum">
-                <div className="hd t3">{t('源里写的摘要')}</div>
+                <div className="hd t3">{t('订阅源提供的摘要')}</div>
                 <p>{tidySnippet(shown.summary)}</p>
               </div>
             )
@@ -216,7 +216,7 @@ export function SortDesk(p: {
       ) : (
         <div className="scard done" data-testid="sort-done">
           <Ic n="check-all" s={30} />
-          <h2>{t('这一轮分完了')}</h2>
+          <h2>{t('本轮已分拣完')}</h2>
           <button className="btn sec" onClick={p.onExit}>
             {t('回列表')}
           </button>

@@ -108,7 +108,7 @@ export function SyncPop({ st, onClose, onSync }: { st: SyncStatus; onClose(): vo
         <p className="t3 sm">{t('订阅、已读、星标、稍后读、划线存在笔记库里，跟着画布笔记的同步走；文章每台设备自己抓。')}</p>
         <div className="kv">
           <span className="t3">{t('上次')}</span>
-          <span>{st.syncing ? t('正在同步…') : st.lastAt ? ago(st.lastAt, Date.now(), lang) : t('还没同步过')}</span>
+          <span>{st.syncing ? t('正在同步…') : st.lastAt ? ago(st.lastAt, Date.now(), lang) : t('尚未同步')}</span>
         </div>
         {st.lastError && (
           <div className="kv warn">
@@ -117,20 +117,20 @@ export function SyncPop({ st, onClose, onSync }: { st: SyncStatus; onClose(): vo
           </div>
         )}
         <div className="kv">
-          <span className="t3">{t('还没写出去')}</span>
+          <span className="t3">{t('尚未写出')}</span>
           <span>{t('{n} 条', { n: st.pending })}</span>
         </div>
         <div className="mh2">{t('设备')}</div>
         {st.devices.map((d) => (
           <div key={d.id} className="kv dev" data-testid="sync-device">
-            <span>{d.id === st.device ? t('这台 Mac') : deviceName(d.id)}</span>
+            <span>{d.id === st.device ? t('本机') : deviceName(d.id)}</span>
             <span className="t3">{t('{n} 条 · {when}', { n: d.events, when: d.lastAt ? ago(d.lastAt, Date.now(), lang) : '—' })}</span>
           </div>
         ))}
         <div className="ft">
           <span className="sp" />
           <button className="btn pri sm" disabled={st.syncing} onClick={onSync} data-testid="sync-now">
-            {t('现在同步')}
+            {t('立即同步')}
           </button>
         </div>
       </div>

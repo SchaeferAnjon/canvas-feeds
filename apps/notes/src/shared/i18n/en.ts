@@ -38,6 +38,7 @@ import { BASE_SUMS } from './en/base-sums'
 import { SELBAR } from './en/selbar'
 import { BOARD_SELECT } from './en/board-select'
 import { INK } from './en/ink'
+import { DECOR } from './en/decor'
 import { FEYNMAN_AFTER } from './en/feynman-after'
 import { VOICE } from './en/voice'
 import { CITE } from './en/cite'
@@ -49,6 +50,7 @@ import { AI_SOURCES } from './en/ai-sources'
 import { REPLIES } from './en/replies'
 import { ANSWER_SITES } from './en/answer-sites'
 import { AI_NOTE_CHAT } from './en/ai-note-chat'
+import { CONFLICT } from './en/conflict'
 
 /** 每张分表（测试按文件查重、查占位） */
 export const EN_PARTS: Readonly<Record<string, Table>> = {
@@ -56,6 +58,8 @@ export const EN_PARTS: Readonly<Record<string, Table>> = {
   settings: SETTINGS,
   palette: PALETTE,
   shell: SHELL,
+  // 同步冲突（task-urq7b）
+  conflict: CONFLICT,
   'file-text': FILE_TEXT,
   // 第二批：外壳和目录树、白板、文档和数据库、编辑器零碎、文件夹首页、右键菜单
   app: APP,
@@ -89,6 +93,8 @@ export const EN_PARTS: Readonly<Record<string, Table>> = {
   'board-select': BOARD_SELECT,
   // 白板笔迹（方案 B，2026-11-25）
   ink: INK,
+  // 白板装饰（设计页 145）
+  decor: DECOR,
   // 费曼「讲完以后」（task-yvabi ③）
   'feynman-after': FEYNMAN_AFTER,
   // 费曼的语音输入（task-yvabi）

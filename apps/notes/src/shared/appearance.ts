@@ -1,4 +1,5 @@
 import { GLASS_DEFAULT, normalizeGlass } from '@cn/design/glass'
+import { DEFAULT_RIGHT_BAR, normalizeRightBar, type RightBar } from './right-bar'
 import { type ArchiveDays, DEFAULT_ARCHIVE_DAYS, isArchiveDays } from './sidebar'
 import { type Lang, tIn, uiLang } from './i18n'
 import { DEFAULT_DREAM, type DreamPatch, type DreamSettings, normalizeDream } from './dream-settings'
@@ -71,16 +72,16 @@ export interface SkinInfo {
 }
 
 export const SKINS: (SkinInfo & { id: BuiltinSkin })[] = [
-  { id: 'mint', name: '薄荷', tone: 'light', tab: 'top', win: '#fafdfb', note: '淡绿三级底，当前标签上沿一道绿' },
+  { id: 'mint', name: '薄荷', tone: 'light', tab: 'top', win: '#fafdfb', note: '淡绿三级底，当前标签页上沿一道绿' },
   { id: 'sky', name: '天青', tone: 'light', tab: 'bottom', win: '#fbfdfe', note: '底栏一条青色，卡片只描边' },
-  { id: 'sakura', name: '樱花', tone: 'light', tab: 'fill', win: '#fffbfc', note: '淡粉底，当前标签整块染色，卡片软投影' },
+  { id: 'sakura', name: '樱花', tone: 'light', tab: 'fill', win: '#fffbfc', note: '淡粉底，当前标签页整块染色，卡片软投影' },
   { id: 'lilac', name: '丁香', tone: 'light', tab: 'top', win: '#fdfbff', note: '淡紫底，李子紫强调' },
-  { id: 'stone', name: '石白', tone: 'light', tab: 'none', win: '#ffffff', note: '照Dispatch的白：没有分隔线，只靠底色深浅' },
-  { id: 'pine', name: '松林', tone: 'dark', tab: 'top', win: '#2d353b', note: '暖墨绿底、米色字，照Everforest' },
-  { id: 'petrol', name: '深湖', tone: 'dark', tab: 'bottom', win: '#002b36', note: '照Solarized，底栏一条深青，卡片只描边' },
-  { id: 'cocoa', name: '可可', tone: 'dark', tab: 'fill', win: '#2c2525', note: '暖棕底、珊瑚色强调，照Monokai Pro' },
-  { id: 'ink', name: '墨夜', tone: 'dark', tab: 'bottom', win: '#0d1017', note: '近黑蓝底、橙色强调，照Ayu Dark' },
-  { id: 'graphite', name: '石墨', tone: 'dark', tab: 'none', win: '#0c0a09', note: '照Dispatch的黑：没有分隔线，黑底白按钮' },
+  { id: 'stone', name: '石白', tone: 'light', tab: 'none', win: '#ffffff', note: '照 Dispatch 的白：没有分隔线，只靠底色深浅' },
+  { id: 'pine', name: '松林', tone: 'dark', tab: 'top', win: '#2d353b', note: '暖墨绿底、米色字，照 Everforest' },
+  { id: 'petrol', name: '深湖', tone: 'dark', tab: 'bottom', win: '#002b36', note: '照 Solarized，底栏一条深青，卡片只描边' },
+  { id: 'cocoa', name: '可可', tone: 'dark', tab: 'fill', win: '#2c2525', note: '暖棕底、珊瑚色强调，照 Monokai Pro' },
+  { id: 'ink', name: '墨夜', tone: 'dark', tab: 'bottom', win: '#0d1017', note: '近黑蓝底、橙色强调，照 Ayu Dark' },
+  { id: 'graphite', name: '石墨', tone: 'dark', tab: 'none', win: '#0c0a09', note: '照 Dispatch 的黑：没有分隔线，黑底白按钮' },
 ]
 
 /** 自带的十套加上导入的 */
@@ -122,6 +123,8 @@ export interface Appearance {
   wallSpeed: WallSpeed
   /** 面板透明度：有窗口背景时半透明面板透多少，0 实、50 主题默认、100 最透（@cn/design/glass；2026-11-24 前存在 glass 里，是另一种数） */
   glassLevel: number
+  /** 右侧图标栏显示哪几格、什么顺序（shared/right-bar.ts，2026-11-27「右图标栏」方案二）：这台电脑的设置，不进库 */
+  rightBar: RightBar
 }
 
 export interface AppSettings {
@@ -188,6 +191,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     wallMove: WALL_MOVE_DEFAULT,
     wallSpeed: 'slow',
     glassLevel: GLASS_DEFAULT,
+    rightBar: DEFAULT_RIGHT_BAR,
   },
   autoCommitMinutes: 10,
   archiveDays: DEFAULT_ARCHIVE_DAYS,
@@ -238,6 +242,7 @@ export function normalizeSettings(raw: unknown, user: readonly SkinInfo[] = []):
       wallMove: typeof a.wallMove === 'boolean' ? a.wallMove : d.wallMove,
       wallSpeed: WALL_SPEEDS.includes(a.wallSpeed as WallSpeed) ? (a.wallSpeed as WallSpeed) : d.wallSpeed,
       glassLevel: normalizeGlass(a.glassLevel, a.glass),
+      rightBar: normalizeRightBar(a.rightBar),
     },
     autoCommitMinutes: Number.isFinite(mins) && mins >= 0 && mins <= 24 * 60 ? Math.round(mins) : DEFAULT_SETTINGS.autoCommitMinutes,
     archiveDays: isArchiveDays(r.archiveDays) ? r.archiveDays : DEFAULT_SETTINGS.archiveDays,
@@ -261,7 +266,7 @@ export function panelsGlass(a: Pick<Appearance, 'frame' | 'winBg'>): boolean {
 }
 
 /** 现在该用哪套：跟系统时看系统是不是深色 */
-export function activeSkin(a: Appearance, systemDark: boolean): SkinId {
+export function activeSkin(a: Pick<Appearance, 'followSystem' | 'day' | 'night' | 'skin'>, systemDark: boolean): SkinId {
   if (!a.followSystem) return a.skin
   return systemDark ? a.night : a.day
 }
@@ -285,6 +290,6 @@ export function setFollowSystem(a: Appearance, on: boolean, systemDark: boolean)
 /** 自动提交间隔的说法 */
 export function autoCommitLabel(min: number, lang: Lang = uiLang()): string {
   if (min === 0) return tIn(lang, '不自动提交')
-  if (min < 60) return tIn(lang, '每{n}分钟', { n: min })
-  return min % 60 === 0 ? tIn(lang, '每{n}小时', { n: min / 60 }) : tIn(lang, '每{n}分钟', { n: min })
+  if (min < 60) return tIn(lang, '每 {n} 分钟', { n: min })
+  return min % 60 === 0 ? tIn(lang, '每 {n} 小时', { n: min / 60 }) : tIn(lang, '每 {n} 分钟', { n: min })
 }
