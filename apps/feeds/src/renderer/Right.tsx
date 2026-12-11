@@ -223,7 +223,7 @@ function AiTab({ row, reader, ask, say }: { row: ArticleRow | null; reader: RefO
           onNotice={say}
           list={listRef}
           below={
-            <div className="ai-omni fe-note-sw">
+            <div className="ai-sws ai-omni fe-note-sw">
               <button
                 className="om"
                 role="switch"

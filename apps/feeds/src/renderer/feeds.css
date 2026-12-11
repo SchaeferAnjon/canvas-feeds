@@ -1737,7 +1737,7 @@ mark.hl.has-note {
   font-size: 11px;
   overflow-wrap: anywhere;
 }
-/* 输入框下面「问答记进这篇的笔记」：样子同画布笔记的记笔记开关（.ai-omni .om / .sw），说明那截是记进哪篇 */
+/* 输入框下面「问答记进这篇的笔记」：样子同画布笔记的记笔记开关（@cn/ai-chat 的 .ai-sws .om / .sw，和画布今日问 AI 的 OmniLine 一样带 .ai-omni：开关能缩、后面那句放不下省略号），说明那截是记进哪篇 */
 .fe-note-sw {
   margin-top: 6px;
 }
