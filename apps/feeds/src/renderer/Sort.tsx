@@ -99,7 +99,7 @@ export function SortDesk(p: {
   onDone(r: ArticleRow, where: SortWhere | 'read'): void
   onRead(r: ArticleRow): void
   onExit(): void
-  say(m: string, more?: { undo?: () => void }): void
+  say(m: string, more?: { undo?: () => void; tone?: 'error' }): void
 }) {
   const { state } = useData()
   const s = state!.settings
@@ -141,7 +141,7 @@ export function SortDesk(p: {
       }, 220)
     } catch (e) {
       busy.current = false
-      p.say(errText(e))
+      p.say(errText(e), { tone: 'error' })
     }
   }
 

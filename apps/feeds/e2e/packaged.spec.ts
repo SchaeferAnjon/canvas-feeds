@@ -58,7 +58,7 @@ test('打好的 Canvas Feeds.app：测试模式起得来，订阅本机假源、
     await page.getByTestId('act-save').click({ timeout: wait })
     await expect(page.getByTestId('save-dialog')).toContainText('剪藏/提示词缓存省下的钱.md', { timeout: wait })
     await page.getByTestId('save-ok').click()
-    await expect(page.locator('.toast')).toContainText('已存进画布笔记「剪藏/提示词缓存省下的钱.md」', { timeout: wait })
+    await expect(page.locator('.toast')).toContainText('已保存到画布笔记「剪藏/提示词缓存省下的钱.md」', { timeout: wait })
     expect(r.read('剪藏/提示词缓存省下的钱.md')).toContain(`source: ${srv.url}/post/cache`)
     expect(commits(vault)[0]).toMatch(/提示词缓存省下的钱/)
     // 设置 › 一般 › 关于：版本号；测试模式没给 FE_UPDATE_URL，不查更新

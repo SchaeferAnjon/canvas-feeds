@@ -110,11 +110,11 @@ test('订阅 → 读 → 划线 → 摘要 → 存进画布笔记（剪藏格式
     expect(note).not.toContain(`${srv.url}/img/chart.png`)
     expect(commits(vault)[0]).toMatch(/提示词缓存省下的钱/)
 
-    // 撤回：反向提交一次，那篇没了
+    // 撤销：反向提交一次（说明「撤销」+ 原来那次的说明），那篇没了
     await page.locator('.toast').getByRole('button', { name: '撤销' }).click()
     await expect(page.locator('.toast')).toContainText('已撤销')
     expect(existsSync(join(vault, '剪藏/提示词缓存省下的钱.md'))).toBe(false)
-    expect(commits(vault)[0]).toMatch(/^撤回/)
+    expect(commits(vault)[0]).toMatch(/^撤销存进画布笔记：提示词缓存省下的钱/)
 
     // 再存一次到别的文件夹：下次这个源先选它
     await page.getByTestId('act-save').click()

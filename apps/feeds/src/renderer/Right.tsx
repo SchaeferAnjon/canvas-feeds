@@ -32,7 +32,7 @@ export function Right(p: {
   reader: RefObject<ReaderHandle | null>
   ask: { q: string; quote?: string; seq: number } | null
   onSave(): void
-  say(msg: string): void
+  say(msg: string, more?: { tone?: 'error' }): void
 }) {
   const tabs: [RightTab, 'sparkle' | 'quote' | 'globe', string][] = [
     ['ai', 'sparkle', t('AI')],
@@ -65,7 +65,7 @@ export function Right(p: {
 
 const PRESETS = [T('这篇的核心论点是什么'), T('作者说得对吗，有反例吗'), T('用三句话讲给没读过的人')]
 
-function AiTab({ row, reader, ask, say }: { row: ArticleRow | null; reader: RefObject<ReaderHandle | null>; ask: { q: string; quote?: string; seq: number } | null; say(m: string): void }) {
+function AiTab({ row, reader, ask, say }: { row: ArticleRow | null; reader: RefObject<ReaderHandle | null>; ask: { q: string; quote?: string; seq: number } | null; say(m: string, more?: { tone?: 'error' }): void }) {
   const [msgs, setMsgs] = useState<ChatMsg[]>([])
   const [live, setLive] = useState<{ job: string; text: string; q: string; quote?: string } | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -111,7 +111,7 @@ function AiTab({ row, reader, ask, say }: { row: ArticleRow | null; reader: RefO
     try {
       setMsgs(await api.ask(job, id, q, a, quote))
     } catch (e) {
-      say(errText(e))
+      say(errText(e), { tone: 'error' })
     } finally {
       off()
       setLive(null)
@@ -268,7 +268,7 @@ function HlTab({ row, reader, onSave }: { row: ArticleRow | null; reader: RefObj
   }
   return (
     <div className="rp-body" data-testid="hl-panel">
-      <div className="t3 sm hl-head">{t('《{title}》· {n} 处划线', { title: row.title.length > 22 ? row.title.slice(0, 22) + '…' : row.title, n: hls.length })}</div>
+      <div className="t3 sm hl-head">{t('《{title}》 · {n} 处划线', { title: row.title.length > 22 ? row.title.slice(0, 22) + '…' : row.title, n: hls.length })}</div>
       {hls.length ? (
         hls.map((h) => (
           <button key={h.id} className="hlcard" onClick={() => jump(h)}>

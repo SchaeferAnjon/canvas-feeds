@@ -28,6 +28,7 @@ import { Right, type RightTab } from './Right'
 import { SettingsDialog, type SettingsPage } from './Settings'
 import { getData, reloadFeeds, saveSettings, setState, useData } from './store'
 import { AiIc, Ic, Toast, type ToastData } from './ui'
+import { ToastHost } from '@cn/design/toast'
 import { barKind } from '../shared/update'
 
 installHost()
@@ -167,7 +168,7 @@ export function App() {
       const r = await api.refresh()
       say(t('抓取完成：新文章 {n} 篇，{same} 个订阅源无更新，{bad} 个抓取失败', { n: r.newArticles, same: r.notModified, bad: r.failed }))
     } catch (e) {
-      say(errText(e))
+      say(errText(e), { tone: 'error' })
     }
   }, [say])
 
@@ -244,7 +245,7 @@ export function App() {
       undo: () =>
         void api.undoSave(res.path, res.commit).then(
           () => (say(t('已撤销')), void loadList()),
-          (e) => say(errText(e)),
+          (e) => say(errText(e), { tone: 'error' }),
         ),
     })
     void loadList()
@@ -494,7 +495,7 @@ export function App() {
               <span className="nm">{title}</span>
             </div>
             <div className="acts">
-              <button className="act" data-testid="act-sort" data-tip={t('逐张分拣（E 已读 · L 稍后读 · 空格 立即阅读 · S 保存到笔记 · M 减少此订阅源）· ⌘E')} disabled={!rows.some((r) => !r.read)} onClick={() => startSort()}>
+              <button className="act" data-testid="act-sort" data-tip={t('逐张分拣（E 已读 · L 稍后读 · 空格 立即阅读 · S 保存到笔记 · M 减少此订阅源） · ⌘E')} disabled={!rows.some((r) => !r.read)} onClick={() => startSort()}>
                 <Ic n="inbox" s={14} />
                 <span>{t('分拣')}</span>
               </button>
@@ -673,7 +674,8 @@ export function App() {
       {dlg === 'save' && saveRow && <SaveDialog row={saveRow} feed={feedOf.get(saveRow.feedId)} onClose={() => setDlg(null)} onSaved={saved} say={say} />}
       {syncOpen && syncSt && <SyncPop st={syncSt} onClose={() => setSyncOpen(false)} onSync={() => void api.syncNow().then(setSyncSt)} />}
       {settingsPage && <SettingsDialog page={settingsPage} onClose={() => setSettingsPage(null)} say={say} />}
-      <Toast toast={toast} onDone={() => setToast(null)} />
+      <Toast toast={toast} onDone={(k) => setToast((t) => (t?.k === k ? null : t))} />
+      <ToastHost closeLabel={t('关闭')} place={[{ side: '.body > aside.left', rail: '.body > nav.abar.l', bar: '.status', title: '.tb' }]} />
       <Tips />
     </div>
   )

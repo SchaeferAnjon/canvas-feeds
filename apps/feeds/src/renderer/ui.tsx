@@ -1,7 +1,7 @@
 /** 小零件：图标、源的小图标、提示条、方角开关 */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Codicon, type CodiconName } from '@cn/design'
-import { UndoButton } from '@cn/ai-chat/answer-bar'
+import { Toast as SharedToast } from '@cn/design/toast'
 import { EngineLogo } from '@cn/ai-chat/engine-logo'
 import { useData } from './store'
 import type { Feed } from '../shared/types'
@@ -37,26 +37,32 @@ export interface ToastData {
   act?: { label: string; run(): void }
   undo?: () => void
   ms?: number
+  /** 出错了：红色叉、读屏马上念（role=alert） */
+  tone?: 'ok' | 'error'
 }
 
-export function Toast({ toast, onDone }: { toast: ToastData | null; onDone(): void }) {
-  useEffect(() => {
-    if (!toast) return
-    const h = setTimeout(onDone, toast.ms ?? 4200)
-    return () => clearTimeout(h)
-  }, [toast, onDone])
+/**
+ * 提示（2026-12-10 偏好「提示弹在左栏底部」，task-ga8e5）：和画布笔记、画布今日、ParaRead 同一份（@cn/design/toast），
+ * 弹在左栏最下面、往上叠；左栏收起时贴左图标栏右边、底栏上面。4.2 秒收起，鼠标停在上面不计时
+ */
+export function Toast({ toast, onDone }: { toast: ToastData | null; onDone(k: number): void }) {
   if (!toast) return null
   return (
-    <div className="toast" role="status" key={toast.k}>
-      <Ic n="check" s={14} />
-      <span className="msg">{toast.msg}</span>
-      {toast.act && (
-        <button className="lnk" onClick={() => (toast.act!.run(), onDone())}>
-          {toast.act.label}
-        </button>
-      )}
-      {toast.undo && <UndoButton label={t('撤销')} onClick={() => (toast.undo!(), onDone())} />}
-    </div>
+    <SharedToast
+      slot="feeds"
+      testId="toast"
+      className="toast"
+      tone={toast.tone ?? 'ok'}
+      text={toast.msg}
+      nonce={toast.k}
+      ms={toast.ms ?? 4200}
+      // 收起的是哪一条（k）：到点收起和刚来的新一句撞在一起时，别把新的那句也清掉
+      onClose={() => onDone(toast.k)}
+      actions={[
+        ...(toast.act ? [{ label: toast.act.label, run: toast.act.run }] : []),
+        ...(toast.undo ? [{ label: t('撤销'), icon: 'discard' as const, attrs: { 'data-act': 'undo' }, run: toast.undo }] : []),
+      ]}
+    />
   )
 }
 

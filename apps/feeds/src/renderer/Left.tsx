@@ -24,7 +24,7 @@ export function Left(p: {
   onFolder(id: string | null): void
   onRefresh(): void
   onAdd(): void
-  say(msg: string): void
+  say(msg: string, more?: { tone?: 'error' }): void
 }) {
   const { feeds, folders, counts, status } = useData()
   const [shut, setShut] = useState<Set<string>>(new Set())
@@ -41,7 +41,7 @@ export function Left(p: {
       await reloadFeeds()
       if (done) p.say(done)
     } catch (e) {
-      p.say(errText(e))
+      p.say(errText(e), { tone: 'error' })
     }
   }
   const menuFeed = menu ? feeds.find((f) => f.id === menu.id) : undefined
