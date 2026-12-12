@@ -8,6 +8,7 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/main/web/page-clip.ts`
 - `apps/notes/src/main/zip.ts`
 - `apps/notes/src/preload/family.ts`
+- `apps/notes/src/preload/page-extract.ts`
 - `apps/notes/src/preload/page-keys.ts`
 - `apps/notes/src/preload/plugins/state.ts`
 - `apps/notes/src/preload/plugins/translate.ts`
@@ -56,10 +57,12 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/i18n/en/base-views.ts`
 - `apps/notes/src/shared/i18n/en/board-select.ts`
 - `apps/notes/src/shared/i18n/en/board.ts`
+- `apps/notes/src/shared/i18n/en/chrome-ext.ts`
 - `apps/notes/src/shared/i18n/en/cite.ts`
 - `apps/notes/src/shared/i18n/en/commands.ts`
 - `apps/notes/src/shared/i18n/en/common.ts`
 - `apps/notes/src/shared/i18n/en/conflict.ts`
+- `apps/notes/src/shared/i18n/en/course-notes.ts`
 - `apps/notes/src/shared/i18n/en/db-cols.ts`
 - `apps/notes/src/shared/i18n/en/decor.ts`
 - `apps/notes/src/shared/i18n/en/doc.ts`
@@ -96,6 +99,7 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/left.ts`
 - `apps/notes/src/shared/materials.ts`
 - `apps/notes/src/shared/plugins.ts`
+- `apps/notes/src/shared/plugins/clip.ts`
 - `apps/notes/src/shared/plugins/translate.ts`
 - `apps/notes/src/shared/prefs.ts`
 - `apps/notes/src/shared/read-along.ts`
