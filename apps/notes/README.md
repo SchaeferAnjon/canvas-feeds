@@ -2,6 +2,9 @@
 
 Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔记的写法也和它的剪藏一字不差，下面这些文件原样拷自 [SchaeferAnjon/canvas-notes](https://github.com/SchaeferAnjon/canvas-notes) 的同一路径（导出时顺着 import 自动找出来的）。要改请去那边改，这里在下一次导出时会被换掉。
 
+- `apps/notes/plugins/clip/shared.ts`
+- `apps/notes/plugins/course-notes/manifest.json`
+- `apps/notes/plugins/course-notes/spec.ts`
 - `apps/notes/src/main/family.ts`
 - `apps/notes/src/main/themes.ts`
 - `apps/notes/src/main/updater.ts`
@@ -9,9 +12,7 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/main/zip.ts`
 - `apps/notes/src/preload/family.ts`
 - `apps/notes/src/preload/page-extract.ts`
-- `apps/notes/src/preload/page-keys.ts`
-- `apps/notes/src/preload/plugins/state.ts`
-- `apps/notes/src/preload/plugins/translate.ts`
+- `apps/notes/src/preload/plugins/page-services.ts`
 - `apps/notes/src/preload/webview-head.ts`
 - `apps/notes/src/preload/webview-img.ts`
 - `apps/notes/src/preload/webview-md.ts`
@@ -30,6 +31,7 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/appearance.ts`
 - `apps/notes/src/shared/automation.ts`
 - `apps/notes/src/shared/categories.ts`
+- `apps/notes/src/shared/cite-rule.ts`
 - `apps/notes/src/shared/cmd-keys.ts`
 - `apps/notes/src/shared/cmd-run.ts`
 - `apps/notes/src/shared/cmd-table.ts`
@@ -83,6 +85,8 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/i18n/en/mindmap2.ts`
 - `apps/notes/src/shared/i18n/en/palette.ts`
 - `apps/notes/src/shared/i18n/en/pararead.ts`
+- `apps/notes/src/shared/i18n/en/personal.ts`
+- `apps/notes/src/shared/i18n/en/plugin-store.ts`
 - `apps/notes/src/shared/i18n/en/reading.ts`
 - `apps/notes/src/shared/i18n/en/record.ts`
 - `apps/notes/src/shared/i18n/en/related.ts`
@@ -98,10 +102,10 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/layout.ts`
 - `apps/notes/src/shared/left.ts`
 - `apps/notes/src/shared/materials.ts`
-- `apps/notes/src/shared/plugins.ts`
-- `apps/notes/src/shared/plugins/clip.ts`
-- `apps/notes/src/shared/plugins/translate.ts`
+- `apps/notes/src/shared/personal.ts`
+- `apps/notes/src/shared/plugin-place.ts`
 - `apps/notes/src/shared/prefs.ts`
+- `apps/notes/src/shared/prompts.ts`
 - `apps/notes/src/shared/read-along.ts`
 - `apps/notes/src/shared/read-anchor.ts`
 - `apps/notes/src/shared/reading.ts`

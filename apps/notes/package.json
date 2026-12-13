@@ -10,6 +10,7 @@
     "@cn/design": "workspace:*",
     "@cn/family": "workspace:*",
     "@cn/format": "workspace:*",
+    "@cn/plugin-api": "workspace:*",
     "@mozilla/readability": "0.6.0",
     "electron": "^45.3.2",
     "react": "^19.3.1",
