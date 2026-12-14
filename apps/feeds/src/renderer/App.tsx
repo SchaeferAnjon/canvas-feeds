@@ -4,6 +4,7 @@
  * 中间是列表加阅读，右栏是 AI、这篇的划线、原网页；底栏是抓取状态和画布笔记连没连上。
  * 键：J / K 下一篇上一篇，S 星标，L 稍后读，O 原网页，R 现在抓一次，⌘1–⌘6 换视图，⌘J AI，⌘S 存进画布笔记，⌘\ 左栏，⌥⌘\ 右栏，⌘, 设置。
  */
+import { familyIcon } from '@cn/family/icons'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CodiconName } from '@cn/design'
 import { t } from '../shared/i18n'
@@ -27,7 +28,7 @@ import { isKindView } from '../shared/views'
 import { Right, type RightTab } from './Right'
 import { SettingsDialog, type SettingsPage } from './Settings'
 import { getData, reloadFeeds, saveSettings, setState, useData } from './store'
-import { AiIc, Ic, Toast, type ToastData } from './ui'
+import { AiIc, Ic, Toast, type ToastData, NotesIc } from './ui'
 import { ToastHost } from '@cn/design/toast'
 import { barKind } from '../shared/update'
 
@@ -241,7 +242,8 @@ export function App() {
   const saved = (res: { path: string; commit: string | null }) => {
     say(t('已保存到画布笔记「{path}」', { path: res.path }), {
       ms: 6000,
-      act: { label: t('在画布笔记打开'), run: () => void api.openInNotes(res.path) },
+      // 去画布笔记的入口用画布笔记的彩色 App 图标（task-a7qv9，偏好「去画布笔记用彩色图标」）
+      act: { label: t('在画布笔记打开'), run: () => void api.openInNotes(res.path), img: familyIcon('canvas-notes', 14) },
       undo: () =>
         void api.undoSave(res.path, res.commit).then(
           () => (say(t('已撤销')), void loadList()),
@@ -515,7 +517,7 @@ export function App() {
                     <span>{t('原网页')}</span>
                   </button>
                   <button className="act strong" data-testid="act-save" data-tip={t('保存到画布笔记 · ⌘S')} onClick={() => setDlg('save')}>
-                    <Ic n="save" s={14} />
+                    <NotesIc />
                     <span>{t('保存到画布笔记')}</span>
                   </button>
                 </>

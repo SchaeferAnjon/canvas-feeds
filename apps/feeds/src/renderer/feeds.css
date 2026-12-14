@@ -74,6 +74,13 @@ strong {
   display: inline-block;
   vertical-align: middle;
 }
+/* 画布笔记的彩色 App 图标（NotesIc，task-a7qv9）：和 Codicon 同一个大小、不跟着字色 */
+.app-ic {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  -webkit-user-drag: none;
+}
 .t2 {
   color: var(--t2);
 }

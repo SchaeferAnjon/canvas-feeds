@@ -4,6 +4,10 @@ declare module '*.png' {
   export default url
 }
 /** 和画布笔记共用的图（electron.vite.config.ts 的 @notes-assets） */
+declare module '*.svg' {
+  const src: string
+  export default src
+}
 declare module '@notes-assets/*' {
   const url: string
   export default url

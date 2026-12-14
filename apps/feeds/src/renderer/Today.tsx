@@ -12,7 +12,7 @@ import type { ArticleRow, Feed } from '../shared/types'
 import { ago } from '../shared/views'
 import { api, errText } from './api'
 import { saveSettings, useData } from './store'
-import { AiIc, FeedIcon, Ic } from './ui'
+import { AiIc, FeedIcon, Ic, NotesIc } from './ui'
 
 export interface TodayState {
   date: string
@@ -332,7 +332,7 @@ export function PickTab({ row, why, feed, onSave, onLater, onRead, onAsk }: { ro
       <div className="pbody" dangerouslySetInnerHTML={{ __html: html }} />
       <div className="pacts">
         <button className="btn pri sm" onClick={onSave}>
-          <Ic n="save" s={13} />
+          <NotesIc />
           {t('保存到画布笔记')}
         </button>
         <button className={'btn sec sm' + (row.later ? ' on' : '')} onClick={onLater}>

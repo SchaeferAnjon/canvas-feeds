@@ -38,6 +38,8 @@ test('存进画布笔记：提示在左栏最下面、两颗按钮都在框里�
     await subscribeBlog(page, `${srv.url}/feed.xml`)
     await page.locator('.li').first().click()
     await expect(page.locator('.art h1')).toHaveText('提示词缓存省下的钱')
+    // 冲着画布笔记去的按钮用画布笔记的彩色 App 图标（task-a7qv9）
+    await expect(page.getByTestId('act-save').locator('img.app-ic')).toHaveCount(1)
     await page.getByTestId('act-save').click()
     await page.getByTestId('save-ok').click()
     const toast = page.locator('.toast')
@@ -51,6 +53,9 @@ test('存进画布笔记：提示在左栏最下面、两颗按钮都在框里�
     const open = toast.getByRole('button', { name: '在画布笔记打开' })
     const undo = toast.getByRole('button', { name: '撤销' })
     for (const b of [open, undo]) expect(inside(await box(b), t)).toBe(true)
+    // 去画布笔记的那颗用画布笔记的彩色 App 图标（task-a7qv9）
+    if (process.env.FE_TOAST_SHOT) await page.screenshot({ path: process.env.FE_TOAST_SHOT })
+    await expect(open.locator('img.cn-toast-img')).toHaveCount(1)
     expect(existsSync(join(vault, '剪藏/提示词缓存省下的钱.md'))).toBe(true)
     await undo.click()
     await expect(toast).toContainText('已撤销')

@@ -8,6 +8,7 @@ import { Codicon, codiconEl, type CodiconName } from '@cn/design'
 import { setAiChatHost } from '@cn/ai-chat/context'
 import type { ChatHost, UiHost } from '@cn/ai-chat/host'
 import { setI18n } from '@cn/ai-engines/shared'
+import { emphasisPair } from '@cn/format'
 import { EN as NOTES_EN } from '../../../notes/src/shared/i18n/en'
 import { translate } from '../../../notes/src/shared/i18n/core'
 import { EN } from '../shared/en'
@@ -48,6 +49,11 @@ function inline(s: string, key: string): ReactNode[] {
     if (i < x.length) out.push(x.slice(i))
   }
   while ((m = re.exec(s))) {
+    // 加粗两头的记号照画布笔记编辑器的规则认（@cn/format 的 emphasisPair：中文标点挨着 ** 也算，task-87ztb）；认不上的从下一个字再找
+    if (m[1] && !emphasisPair(s, m.index, m.index + m[0].length, 2)) {
+      re.lastIndex = m.index + 1
+      continue
+    }
     if (m.index > at) plain(s.slice(at, m.index))
     if (m[1]) out.push(<b key={`${key}-b${k++}`}>{m[1]}</b>)
     else if (m[2]) out.push(<code key={`${key}-k${k++}`}>{m[2]}</code>)

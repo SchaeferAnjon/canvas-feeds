@@ -6,7 +6,9 @@
  * - 原网页：<webview> 开原文（内置的 Chromium，登录态和画布笔记的内置浏览器分开），能刷新、在浏览器里打开；网页里点的链接交给系统浏览器，这一格留在原文。
  */
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { QueuedAsks } from '@cn/ai-chat/queued'
 import { AiInput, useComposer, useConvPick } from '@cn/ai-chat/composer'
+import type { Material } from '@cn/ai-chat/materials'
 import { AnswerTurn, UserTurn } from '@cn/ai-chat/turns'
 import { AnswerBar } from '@cn/ai-chat/answer-bar'
 import { AiError } from '@cn/ai-chat/ai-error'
@@ -19,7 +21,7 @@ import { hostOf } from '../shared/views'
 import { api, errText } from './api'
 import type { ReaderHandle } from './Reader'
 import { saveSettings, useData } from './store'
-import { AiIc, Ic } from './ui'
+import { AiIc, Ic, NotesIc } from './ui'
 
 export type RightTab = 'ai' | 'hls' | 'web'
 
@@ -118,13 +120,36 @@ function AiTab({ row, reader, ask, say }: { row: ArticleRow | null; reader: RefO
     }
   }
 
+  /**
+   * AI 在答时又发的（task-irkps）：问这篇是一次答完、没有步骤，插不进去，只能排队：问框顶上写「↵ 排队」，这一问答完依次问；撤销、停止退回问框
+   */
+  const [queued, setQueued] = useState<{ text: string; mats: Material[] }[]>([])
   const sendBox = () => {
     const mats = c.plain()
     const quote = mats.flatMap((m) => (m.kind === 'quote' ? [m.text] : [])).join('\n\n') || undefined
     const text = c.text.replace(/[①-⑳]/g, '').trim()
     if (!text && !quote) return
+    if (live) {
+      setQueued((q) => [...q, { text: c.text, mats }])
+      c.clear()
+      return
+    }
     c.clear()
     void send(text, quote)
+  }
+  useEffect(() => {
+    if (live || !queued.length) return
+    const [a, ...rest] = queued
+    setQueued(rest)
+    const quote = a!.mats.flatMap((m) => (m.kind === 'quote' ? [m.text] : [])).join('\n\n') || undefined
+    void send(a!.text.replace(/[①-⑳]/g, '').trim(), quote)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!live, queued.length])
+  /** 撤销、停止：退回问框（打着的字接在后面） */
+  const giveBack = (items: { text: string; mats: Material[] }[]) => {
+    if (!items.length) return
+    const text = items.map((a) => a.text).join('\n\n')
+    c.restore(c.text.trim() ? `${text}\n\n${c.text}` : text, [...items.flatMap((a) => a.mats), ...c.plain()])
   }
 
   // 阅读视图里「问这篇」「问 AI」（选中一段）：带着那段进输入框；有问题直接问
@@ -219,7 +244,14 @@ function AiTab({ row, reader, ask, say }: { row: ArticleRow | null; reader: RefO
           running={!!live}
           sendDisabled={!c.text.trim() && !c.mats.length}
           onSend={sendBox}
-          onStop={() => live && void api.aiStop(live.job)}
+          onStop={() => {
+            if (!live) return
+            giveBack(queued)
+            setQueued([])
+            void api.aiStop(live.job)
+          }}
+          queue={{ onQueue: sendBox, queueOnly: true }}
+          above={<QueuedAsks items={queued.map((a) => ({ text: a.text }))} onCancel={(i) => (giveBack([queued[i]!]), setQueued((q) => q.filter((_, j) => j !== i)))} testid="fe-queued" />}
           onNotice={say}
           list={listRef}
           below={
@@ -286,7 +318,7 @@ function HlTab({ row, reader, onSave }: { row: ArticleRow | null; reader: RefObj
       )}
       <div className="hl-ft">
         <button className="btn pri sm" onClick={onSave}>
-          <Ic n="save" s={13} />
+          <NotesIc />
           {hls.length ? t('连同划线保存到画布笔记') : t('保存到画布笔记')}
         </button>
       </div>

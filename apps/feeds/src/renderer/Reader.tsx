@@ -13,7 +13,7 @@ import { JUMP_EVENT } from './host'
 import { anchorOf, numberParas, paintHighlights } from './reading'
 import { bumpHls, useData } from './store'
 import { Media } from './Media'
-import { AiIc, FeedIcon, Ic } from './ui'
+import { AiIc, FeedIcon, Ic, NotesIc } from './ui'
 
 export interface ReaderHandle {
   /** 交给 AI 的这一篇（段号和正文上的一样） */
@@ -386,7 +386,7 @@ export const Reader = forwardRef<ReaderHandle, {
               {bi.busy ? t('正在翻 {done}/{total} 段', { done: bi.done, total: bi.total }) : bi.on ? t('收起对照') : t('对照翻译')}
             </button>
             <button className="btn sec sm" onClick={p.onSave}>
-              <Ic n="save" s={13} />
+              <NotesIc />
               {t('保存到画布笔记')}
             </button>
           </div>

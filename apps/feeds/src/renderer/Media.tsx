@@ -11,7 +11,7 @@ import { t, getLang } from '../shared/i18n'
 import type { ArticleRow, Feed } from '../shared/types'
 import { ago, chaptersOf, clockOf, embedOf } from '../shared/views'
 import { api } from './api'
-import { AiIc, FeedIcon, Ic } from './ui'
+import { AiIc, FeedIcon, Ic, NotesIc } from './ui'
 
 const isVideoFile = (url: string, type?: string) => /^video\//.test(type ?? '') || /\.(mp4|webm|m4v|mov)(\?|$)/i.test(url)
 const isAudioFile = (url: string, type?: string) => /^audio\//.test(type ?? '') || /\.(mp3|m4a|aac|ogg|opus|wav)(\?|$)/i.test(url)
@@ -80,7 +80,7 @@ export function Media({ row, feed, text, onAsk, onSave, onWeb }: { row: ArticleR
             {t('问这个视频')}
           </button>
           <button className="btn sec sm" onClick={onSave}>
-            <Ic n="save" s={13} />
+            <NotesIc />
             {t('保存到画布笔记')}
           </button>
         </div>

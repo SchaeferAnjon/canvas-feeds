@@ -97,10 +97,12 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/i18n/en/side.ts`
 - `apps/notes/src/shared/i18n/en/vault.ts`
 - `apps/notes/src/shared/i18n/en/voice.ts`
+- `apps/notes/src/shared/i18n/en/web.ts`
 - `apps/notes/src/shared/i18n/index.ts`
 - `apps/notes/src/shared/i18n/vault.ts`
 - `apps/notes/src/shared/layout.ts`
 - `apps/notes/src/shared/left.ts`
+- `apps/notes/src/shared/locate-file.ts`
 - `apps/notes/src/shared/materials.ts`
 - `apps/notes/src/shared/personal.ts`
 - `apps/notes/src/shared/plugin-place.ts`

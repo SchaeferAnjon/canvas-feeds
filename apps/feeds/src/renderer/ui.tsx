@@ -1,4 +1,5 @@
 /** 小零件：图标、源的小图标、提示条、方角开关 */
+import { familyIcon } from '@cn/family/icons'
 import { useState } from 'react'
 import { Codicon, type CodiconName } from '@cn/design'
 import { Toast as SharedToast } from '@cn/design/toast'
@@ -9,6 +10,11 @@ import { t } from '../shared/i18n'
 
 export function Ic({ n, s = 16 }: { n: CodiconName; s?: number }) {
   return <Codicon name={n} size={s} />
+}
+
+/** 冲着画布笔记去的按钮（保存到画布笔记、在画布笔记打开）的图标：画布笔记的彩色 App 图标（task-a7qv9，偏好「去画布笔记用彩色图标」，@cn/family 共用那一份） */
+export function NotesIc({ s = 14 }: { s?: number }) {
+  return <img className="app-ic" src={familyIcon('canvas-notes', s)} width={s} height={s} alt="" draggable={false} />
 }
 
 /** 交给 AI 的地方画正在用的那一家的标志（DESIGN.md「AI 图标用引擎标志」），格子 s、标志画 87.5% */
@@ -33,8 +39,8 @@ export function FeedIcon({ feed, s = 16 }: { feed: Pick<Feed, 'title' | 'iconUrl
 export interface ToastData {
   k: number
   msg: string
-  /** 一颗动作（「在画布笔记打开」） */
-  act?: { label: string; run(): void }
+  /** 一颗动作（「在画布笔记打开」）；img：按钮上的图（画布笔记的彩色 App 图标） */
+  act?: { label: string; run(): void; img?: string }
   undo?: () => void
   ms?: number
   /** 出错了：红色叉、读屏马上念（role=alert） */
@@ -59,7 +65,7 @@ export function Toast({ toast, onDone }: { toast: ToastData | null; onDone(k: nu
       // 收起的是哪一条（k）：到点收起和刚来的新一句撞在一起时，别把新的那句也清掉
       onClose={() => onDone(toast.k)}
       actions={[
-        ...(toast.act ? [{ label: toast.act.label, run: toast.act.run }] : []),
+        ...(toast.act ? [{ label: toast.act.label, run: toast.act.run, ...(toast.act.img ? { img: toast.act.img } : {}) }] : []),
         ...(toast.undo ? [{ label: t('撤销'), icon: 'discard' as const, attrs: { 'data-act': 'undo' }, run: toast.undo }] : []),
       ]}
     />
