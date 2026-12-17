@@ -36,9 +36,11 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/cmd-run.ts`
 - `apps/notes/src/shared/cmd-table.ts`
 - `apps/notes/src/shared/commands.ts`
+- `apps/notes/src/shared/course-bridge.ts`
 - `apps/notes/src/shared/diff.ts`
 - `apps/notes/src/shared/distill.ts`
 - `apps/notes/src/shared/dream-judge.ts`
+- `apps/notes/src/shared/dream-say.ts`
 - `apps/notes/src/shared/dream-settings.ts`
 - `apps/notes/src/shared/family.ts`
 - `apps/notes/src/shared/file-name.ts`
@@ -69,6 +71,7 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/i18n/en/decor.ts`
 - `apps/notes/src/shared/i18n/en/doc.ts`
 - `apps/notes/src/shared/i18n/en/dream-judge.ts`
+- `apps/notes/src/shared/i18n/en/dream-report.ts`
 - `apps/notes/src/shared/i18n/en/editor.ts`
 - `apps/notes/src/shared/i18n/en/feeds.ts`
 - `apps/notes/src/shared/i18n/en/feynman-after.ts`
@@ -76,6 +79,7 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/i18n/en/file-text.ts`
 - `apps/notes/src/shared/i18n/en/find.ts`
 - `apps/notes/src/shared/i18n/en/folder.ts`
+- `apps/notes/src/shared/i18n/en/follow.ts`
 - `apps/notes/src/shared/i18n/en/growth.ts`
 - `apps/notes/src/shared/i18n/en/ink.ts`
 - `apps/notes/src/shared/i18n/en/mcp.ts`
@@ -95,6 +99,8 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/i18n/en/settings.ts`
 - `apps/notes/src/shared/i18n/en/shell.ts`
 - `apps/notes/src/shared/i18n/en/side.ts`
+- `apps/notes/src/shared/i18n/en/skill-use.ts`
+- `apps/notes/src/shared/i18n/en/skills.ts`
 - `apps/notes/src/shared/i18n/en/vault.ts`
 - `apps/notes/src/shared/i18n/en/voice.ts`
 - `apps/notes/src/shared/i18n/en/web.ts`
@@ -116,6 +122,8 @@ Canvas Feeds 的样子和 Canvas Notes（画布笔记）一样，存进画布笔
 - `apps/notes/src/shared/search.ts`
 - `apps/notes/src/shared/sel-bar.ts`
 - `apps/notes/src/shared/sidebar.ts`
+- `apps/notes/src/shared/skill-use.ts`
+- `apps/notes/src/shared/skills.ts`
 - `apps/notes/src/shared/sources.ts`
 - `apps/notes/src/shared/vault-roles.ts`
 - `apps/notes/src/shared/vscode-theme.ts`
