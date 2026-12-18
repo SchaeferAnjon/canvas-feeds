@@ -5,9 +5,9 @@
  * 没有库时什么都不做。同一时间只改一次（排队），别处正在改这一篇时读到的是最新的。
  */
 import { existsSync } from 'node:fs'
-import { mkdir, readFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
-import { atomicWrite } from '@cn/atomic'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { atomicWrite, isWriteClash, readStamped } from '@cn/atomic'
 import { addLater, doneLater, LATER_NOTE, laterTasks } from '@cn/feeds'
 import * as git from '@cn/git'
 
@@ -47,12 +47,21 @@ export class LaterTasks {
       const root = this.vault()
       if (!root) return null
       const rel = this.pathIn(root)
-      const cur = await this.read(root, rel)
-      if (cur === null && !on) return null
-      const next = on ? addLater(cur, id, title, todayOf()) : doneLater(cur!, id, todayOf())
-      if (next === cur) return null
-      await mkdir(dirname(join(root, rel)), { recursive: true })
-      await atomicWrite(join(root, rel), next)
+      // 画布今日也改这一篇（勾掉）：带上读时的样子写，盘上变了重读再来，不盖掉它刚勾的（task-d0gjb）
+      for (let tries = 0; ; tries++) {
+        const got = await readStamped(join(root, rel))
+        const cur = got ? got.bytes.toString('utf8') : null
+        if (cur === null && !on) return null
+        const next = on ? addLater(cur, id, title, todayOf()) : doneLater(cur!, id, todayOf())
+        if (next === cur) return null
+        try {
+          await atomicWrite(join(root, rel), next, { expect: got ? got.stamp : null, mkdir: true })
+          break
+        } catch (e) {
+          if (!isWriteClash(e) || tries >= 4) throw e
+          await new Promise((r) => setTimeout(r, Math.random() * 10 * (tries + 1)))
+        }
+      }
       // 不翻：提交说明（写进 Git）
       await git.commitPaths(root, [rel], `${on ? '稍后读' : '读完了'}：${title.replace(/\s+/g, ' ').trim().slice(0, 60)}`)
       return rel

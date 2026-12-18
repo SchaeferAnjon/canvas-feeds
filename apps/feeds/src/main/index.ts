@@ -6,7 +6,7 @@ import { app, autoUpdater as nativeUpdater, BrowserWindow, dialog, ipcMain, nati
 import { readFileSync, renameSync, mkdirSync, existsSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import * as git from '@cn/git'
-import { RECYCLE_DIR } from '@cn/atomic'
+import { RECYCLE_DIR, setLockDir } from '@cn/atomic'
 import { capQuitWait, disableSlowFeatures, flushSessions, skipWindowRestore } from '@cn/quit-fast'
 import type { ArticleQuery, ArticleRow, FeedPatch, FeedsCore, HighlightAnchor, MarkScope, SaveOptions, SubscribeInput } from '@cn/feeds'
 import { itemIdOf } from '@cn/feeds'
@@ -44,6 +44,8 @@ disableSlowFeatures(app.commandLine)
 skipWindowRestore(systemPreferences)
 
 const notesDir = notesDataDir()
+// 写库里的笔记时和画布笔记、画布今日用同一个锁目录（task-d0gjb）：稍后读那一篇画布今日也在改
+setLockDir(process.env.CN_LOCK_DIR || join(notesDir ?? app.getPath('userData'), 'locks'))
 /** 导入的 VS Code 主题：和画布笔记同一个文件夹（测试没给画布笔记的设置目录时放自己这里） */
 const themes = new ThemeStore(join(notesDir ?? app.getPath('userData'), 'themes'))
 const userSkins = () => themes.list().map(themeInfo)
